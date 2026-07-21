@@ -1,0 +1,32 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://fa-postgres:5432/${DB_NAME}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  ##For local env only
+  mail:
+    host: fa-mailhog
+    port: 1025
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+
+##For local env only
+alert:
+  demo-email: ${ALERT_DEMO_EMAIL}
+
+aws:
+  region: us-east-1
+  sqs:
+    endpoint: http://localstack:4566
+    budget-breach-queue-name: ${SQS_BUDGET_BREACH_QUEUE}
+  sns:
+    endpoint: http://localstack:4566
+    topic-arn: ${SNS_BUDGET_ALERTS_TOPIC_ARN}
+
+logging:
+  level:
+    com.financialadvisor.alert: DEBUG

@@ -1,0 +1,24 @@
+spring:
+  config:
+    import: optional:file:.env.prod[.properties]
+
+  datasource:
+    url: jdbc:postgresql://${RDS_HOST}:5432/${DB_NAME}?sslmode=require
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+
+aws:
+  region: ${AWS_REGION}
+  sqs:
+    endpoint:
+    budget-breach-queue-name: ${SQS_BUDGET_BREACH_QUEUE}
+  sns:
+    endpoint:
+    topic-arn: ${SNS_BUDGET_ALERTS_TOPIC_ARN}
+
+logging:
+  level:
+    com.financialadvisor.alert: INFO

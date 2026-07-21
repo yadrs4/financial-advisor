@@ -1,0 +1,41 @@
+spring:
+
+  config:
+    import: optional:file:.env.prod[.properties]
+
+  r2dbc:
+    url: r2dbc:postgresql://${RDS_HOST}:5432/${DB_NAME}?sslMode=require
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    pool:
+      initial-size: 5
+      max-size: 20
+
+  flyway:
+    url: jdbc:postgresql://${RDS_HOST}:5432/${DB_NAME}
+    user: ${DB_USER}
+    password: ${DB_PASSWORD}
+
+plaid:
+  client-id: ${PLAID_CLIENT_ID}
+  secret: ${PLAID_SECRET}
+  env: sandbox
+
+aws:
+  region: ${AWS_REGION}
+  sqs:
+    endpoint:                              # empty = real AWS SQS
+    categorization-queue: ${SQS_CATEGORIZATION_QUEUE}
+    categorization-dlq: ${SQS_CATEGORIZATION_DLQ}
+
+services:
+  budget:
+    base-url: http://budget-service.financial-advisor.local:8083
+    internal-secret: ${INTERNAL_SECRET}
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}
+  demo:
+    seed:
+      user-ids: ${DEMO_SEED_USER_IDS}

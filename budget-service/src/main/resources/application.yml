@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: budget-service
+
+  flyway:
+    locations: classpath:db/migration
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 0
+    table: flyway_schema_history_budget  # ← unique table per service
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+
+internal:
+  secret: ${INTERNAL_SECRET}
+
+server:
+  port: 8083
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

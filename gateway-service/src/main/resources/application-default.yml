@@ -1,0 +1,71 @@
+server:
+  port: 8080
+
+spring:
+
+  config:
+    import: optional:file:.env[.properties]
+
+  r2dbc:
+    url: r2dbc:postgresql://fa-postgres:5432/${DB_NAME}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+
+  flyway:
+    url: jdbc:postgresql://fa-postgres:5432/${DB_NAME}
+    user: ${DB_USER}
+    password: ${DB_PASSWORD}
+
+  data:
+    redis:
+      host: fa-redis
+      port: 6379
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: transaction-service
+              uri: http://fa-transaction:8081
+              predicates:
+                - Path=/api/transactions/**
+
+            - id: plaid-integration
+              uri: http://fa-transaction:8081
+              predicates:
+                - Path=/api/plaid/**
+
+            - id: budget-service
+              uri: http://fa-budget:8083
+              predicates:
+                - Path=/api/budgets/**
+
+            - id: alert-service
+              uri: http://fa-alert:8084
+              predicates:
+                - Path=/api/alerts/**
+
+            - id: insight-service
+              uri: http://fa-insight:8085
+              predicates:
+                - Path=/api/insights/**
+
+            - id: ws-category-updates
+              uri: ws://fa-transaction:8081
+              predicates:
+                - Path=/ws/category-updates
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}
+  # application-local.yml — http://localhost, SameSite=None requires Secure,
+  # so use Lax locally instead (localhost:5173 and localhost:8080 share the
+  # same "site" for cookie purposes, so Lax works fine there)
+  cookie:
+    secure: false
+    same-site: Lax
+
+logging:
+  level:
+    com.financialadvisor: INFO

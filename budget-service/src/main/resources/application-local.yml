@@ -1,0 +1,26 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/${DB_NAME}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  flyway:
+    url: jdbc:postgresql://localhost:5432/${DB_NAME}
+    user: ${DB_USER}
+    password: ${DB_PASSWORD}
+
+services:
+  transaction:
+    base-url: http://localhost:8081
+    internal-secret: ${INTERNAL_SECRET}
+
+aws:
+  region: us-east-1
+  sqs:
+    endpoint: http://localhost:4566
+    budget-queue-name: ${SQS_BUDGET_EVENTS_QUEUE}
+    budget-breach-queue-name: ${SQS_BUDGET_BREACH_QUEUE}
+    insight-touch-queue-name: ${SQS_INSIGHT_TOUCH_QUEUE}
+
+logging:
+  level:
+    com.financialadvisor.budget: DEBUG

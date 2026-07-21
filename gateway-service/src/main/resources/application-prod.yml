@@ -1,0 +1,75 @@
+server:
+  port: 8080
+
+spring:
+
+  config:
+    import: optional:file:.env.prod[.properties]
+
+  r2dbc:
+    url: r2dbc:postgresql://${RDS_HOST}:5432/${DB_NAME}?sslMode=require
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    pool:
+      initial-size: 5
+      max-size: 20
+
+  flyway:
+    url: jdbc:postgresql://${RDS_HOST}:5432/${DB_NAME}
+    user: ${DB_USER}
+    password: ${DB_PASSWORD}
+
+  data:
+    redis:
+      host: ${ELASTICACHE_HOST}
+      port: 6379
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: transaction-service
+              uri: http://transaction-service.financial-advisor.local:8081
+              predicates:
+                - Path=/api/transactions/**
+
+            - id: plaid-integration
+              uri: http://transaction-service.financial-advisor.local:8081
+              predicates:
+                - Path=/api/plaid/**
+
+            - id: budget-service
+              uri: http://budget-service.financial-advisor.local:8083
+              predicates:
+                - Path=/api/budgets/**
+
+            - id: alert-service
+              uri: http://alert-service.financial-advisor.local:8084
+              predicates:
+                - Path=/api/alerts/**
+
+            - id: insight-service
+              uri: http://insight-service.financial-advisor.local:8085
+              predicates:
+                - Path=/api/insights/**
+
+            - id: ws-category-updates
+              uri: ws://transaction-service.financial-advisor.local:8081
+              predicates:
+                - Path=/ws/category-updates
+
+cloudfront:
+  origin-secret: ${CLOUDFRONT_ORIGIN_SECRET}
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}
+  # application-prod.yml — real cross-site cookie (Vercel <-> CloudFront)
+  cookie:
+    secure: true
+    same-site: None
+  ops:
+    bypass-enabled: ${OPS_BYPASS_ENABLED:false}   # absent/misconfigured → restrictions stay ON
+    bypass-key: ${OPS_BYPASS_KEY:}                # SSM SecureString, generated like JWT_SECRET
+

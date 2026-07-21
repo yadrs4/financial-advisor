@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: transaction-service
+
+  flyway:
+    locations: classpath:db/migration
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 0
+    table: flyway_schema_history_transaction  # ← unique table per service
+
+server:
+  port: 8081
+
+internal:
+  secret: ${INTERNAL_SECRET}
+
+app:
+  encryption:
+    key: ${ENCRYPTION_KEY}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      enabled: true
+
+logging:
+  level:
+    com.financialadvisor: INFO

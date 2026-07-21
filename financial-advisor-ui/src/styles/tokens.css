@@ -1,0 +1,32 @@
+:root {
+  --chalk: #EDF0F2;
+  --chalk-raised: #e8ece6;
+  --ink: #14231f;
+  --ink-soft: #4a5750;
+  --ledger-green: #1f6f54;
+  --ledger-green-soft: #e6f0ec;
+  --amber: #c48a1c;
+  --amber-soft: #f9f0dd;
+  --signal-red: #b23a34;
+  --signal-red-soft: #f7e8e7;
+  --line: #d8ddd7;
+
+  /* Category badges — deliberately distinct from --ledger-green so it
+     doesn't visually collide with "on-track" budget status or links. */
+  --category-slate: #3d5a80;
+  --category-slate-soft: #e8edf3;
+
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  --radius: 4px;
+}

@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: categorization-service
+
+server:
+  port: 8082
+
+anthropic:
+  model: claude-sonnet-4-6
+  base-url: https://api.anthropic.com
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

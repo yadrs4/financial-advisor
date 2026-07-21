@@ -1,0 +1,87 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.0.6'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.financialadvisor.categorization'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+dependencies {
+    // Spring Boot MVC (Tomcat)
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // WebClient — HTTP calls to transaction-service + Claude API
+    implementation 'org.springframework.boot:spring-boot-starter-webflux'
+
+    // AWS SDK v2 SQS — no Spring Boot version dependency
+    implementation platform('software.amazon.awssdk:bom:2.26.12')
+    implementation 'software.amazon.awssdk:sqs'
+    implementation 'software.amazon.awssdk:sts'
+
+    // Jackson — JSON serialization/deserialization
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+
+    // Actuator
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+    // Lombok
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    // Test
+     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+tasks.register('ciBuild') {
+    group = 'verification'
+    description = 'Runs CI build steps'
+    dependsOn 'clean', 'test'
+}
+
+tasks.register('ciCdBuild') {
+    group = 'verification'
+    description = 'Runs CI/CD oriented build steps'
+    dependsOn 'clean', 'build'
+}
+
+tasks.named('bootJar') {
+    archiveFileName = 'app.jar'
+}
+
+tasks.named('jar') {
+    enabled = false
+}
+
+bootRun {
+    def envFile = rootProject.file('../.env')
+    if (envFile.exists()) {
+        envFile.readLines().each { line ->
+            if (line && !line.startsWith('#') && line.contains('=')) {
+                def (key, value) = line.split('=', 2)
+                environment key.trim(), value.trim()
+            }
+        }
+    }
+    systemProperty 'spring.profiles.active', 'local'
+}

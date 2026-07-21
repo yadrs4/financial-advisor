@@ -1,0 +1,19 @@
+aws:
+  region: us-east-1
+  sqs:
+    endpoint: http://localhost:4566
+    categorization-queue: ${SQS_CATEGORIZATION_QUEUE}
+    budget-queue: ${SQS_BUDGET_EVENTS_QUEUE}
+
+anthropic:
+  api-key: ${ANTHROPIC_API_KEY}
+
+services:
+  transaction:
+    base-url: http://localhost:8081/api/transactions
+    internal-secret: ${INTERNAL_SECRET}
+
+logging:
+  level:
+    com.financialadvisor: INFO
+    org.springframework.cloud.aws.sqs: INFO
