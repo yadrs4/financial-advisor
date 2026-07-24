@@ -1,0 +1,179 @@
+<svg viewBox="0 0 1500 980" width="1500" height="980" xmlns="http://www.w3.org/2000/svg">
+<title>Sequence — Transaction Lifecycle</title>
+<defs>
+  <marker id="arrowSolid" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+    <path d="M0,0 L7,3.5 L0,7 Z" fill="#14231F"/>
+  </marker>
+  <marker id="arrowSoft" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+    <path d="M0,0 L7,3.5 L0,7 Z" fill="#4A5750"/>
+  </marker>
+  <marker id="arrowAmber" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+    <path d="M0,0 L7,3.5 L0,7 Z" fill="#C48A1C"/>
+  </marker>
+  <marker id="arrowSlate" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+    <path d="M0,0 L7,3.5 L0,7 Z" fill="#3D5A80"/>
+  </marker>
+  <marker id="arrowRed" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+    <path d="M0,0 L7,3.5 L0,7 Z" fill="#B23A34"/>
+  </marker>
+</defs>
+<rect x="0" y="0" width="1500" height="980" fill="#EDF0F2"/>
+
+<line x1="0" y1="90" x2="1500" y2="90" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="116" x2="1500" y2="116" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="142" x2="1500" y2="142" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="168" x2="1500" y2="168" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="194" x2="1500" y2="194" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="220" x2="1500" y2="220" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="246" x2="1500" y2="246" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="272" x2="1500" y2="272" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="298" x2="1500" y2="298" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="324" x2="1500" y2="324" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="350" x2="1500" y2="350" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="376" x2="1500" y2="376" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="402" x2="1500" y2="402" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="428" x2="1500" y2="428" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="454" x2="1500" y2="454" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="480" x2="1500" y2="480" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="506" x2="1500" y2="506" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="532" x2="1500" y2="532" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="558" x2="1500" y2="558" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="584" x2="1500" y2="584" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="610" x2="1500" y2="610" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="636" x2="1500" y2="636" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="662" x2="1500" y2="662" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="688" x2="1500" y2="688" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="714" x2="1500" y2="714" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="740" x2="1500" y2="740" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="766" x2="1500" y2="766" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="792" x2="1500" y2="792" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="818" x2="1500" y2="818" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="844" x2="1500" y2="844" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="870" x2="1500" y2="870" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="896" x2="1500" y2="896" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="922" x2="1500" y2="922" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="948" x2="1500" y2="948" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="974" x2="1500" y2="974" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+
+<text x="40" y="46" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="26" font-weight="700" fill="#14231F" letter-spacing="-0.3">Transaction Lifecycle</text>
+<text x="40" y="68" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="11" fill="#4A5750" letter-spacing="0.5">SEQUENCE — ADD TRANSACTION TO NOTIFIED ALERT &amp; REFRESHED INSIGHT</text>
+<line x1="40" y1="80" x2="1460" y2="80" stroke="#14231F" stroke-width="1.5"/>
+
+<rect x="2.0" y="100" width="116" height="34" rx="4" fill="#FFFFFF" stroke="#14231F" stroke-width="1.5"/>
+<text x="60.0" y="114.0" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="12.5" font-weight="700" fill="#14231F" text-anchor="middle">Client</text>
+<text x="60.0" y="129.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="9" fill="#4A5750" text-anchor="middle">browser</text>
+<line x1="60.0" y1="134" x2="60.0" y2="910" stroke="#D8DDD7" stroke-width="1.5" stroke-dasharray="3,3"/>
+<rect x="176.28571428571428" y="100" width="116" height="34" rx="4" fill="#FFFFFF" stroke="#1F6F54" stroke-width="1.5"/>
+<text x="234.28571428571428" y="114.0" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="12.5" font-weight="700" fill="#14231F" text-anchor="middle">gateway</text>
+<text x="234.28571428571428" y="129.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="9" fill="#4A5750" text-anchor="middle">:8080</text>
+<line x1="234.28571428571428" y1="134" x2="234.28571428571428" y2="910" stroke="#D8DDD7" stroke-width="1.5" stroke-dasharray="3,3"/>
+<rect x="350.57142857142856" y="100" width="116" height="34" rx="4" fill="#FFFFFF" stroke="#1F6F54" stroke-width="1.5"/>
+<text x="408.57142857142856" y="114.0" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="12.5" font-weight="700" fill="#14231F" text-anchor="middle">transaction-svc</text>
+<text x="408.57142857142856" y="129.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="9" fill="#4A5750" text-anchor="middle">:8081</text>
+<line x1="408.57142857142856" y1="134" x2="408.57142857142856" y2="910" stroke="#D8DDD7" stroke-width="1.5" stroke-dasharray="3,3"/>
+<rect x="524.8571428571429" y="100" width="116" height="34" rx="4" fill="#FFFFFF" stroke="#3D5A80" stroke-width="1.5"/>
+<text x="582.8571428571429" y="114.0" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="12.5" font-weight="700" fill="#14231F" text-anchor="middle">categorization-svc</text>
+<text x="582.8571428571429" y="129.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="9" fill="#4A5750" text-anchor="middle">:8082</text>
+<line x1="582.8571428571429" y1="134" x2="582.8571428571429" y2="910" stroke="#D8DDD7" stroke-width="1.5" stroke-dasharray="3,3"/>
+<rect x="699.1428571428571" y="100" width="116" height="34" rx="4" fill="#FFFFFF" stroke="#3D5A80" stroke-width="1.5"/>
+<text x="757.1428571428571" y="114.0" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="12.5" font-weight="700" fill="#14231F" text-anchor="middle">Claude API</text>
+<text x="757.1428571428571" y="129.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="9" fill="#4A5750" text-anchor="middle">external</text>
+<line x1="757.1428571428571" y1="134" x2="757.1428571428571" y2="910" stroke="#D8DDD7" stroke-width="1.5" stroke-dasharray="3,3"/>
+<rect x="873.4285714285713" y="100" width="116" height="34" rx="4" fill="#FFFFFF" stroke="#C48A1C" stroke-width="1.5"/>
+<text x="931.4285714285713" y="114.0" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="12.5" font-weight="700" fill="#14231F" text-anchor="middle">budget-svc</text>
+<text x="931.4285714285713" y="129.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="9" fill="#4A5750" text-anchor="middle">:8083</text>
+<line x1="931.4285714285713" y1="134" x2="931.4285714285713" y2="910" stroke="#D8DDD7" stroke-width="1.5" stroke-dasharray="3,3"/>
+<rect x="1047.7142857142858" y="100" width="116" height="34" rx="4" fill="#FFFFFF" stroke="#B23A34" stroke-width="1.5"/>
+<text x="1105.7142857142858" y="114.0" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="12.5" font-weight="700" fill="#14231F" text-anchor="middle">alert-svc</text>
+<text x="1105.7142857142858" y="129.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="9" fill="#4A5750" text-anchor="middle">:8084</text>
+<line x1="1105.7142857142858" y1="134" x2="1105.7142857142858" y2="910" stroke="#D8DDD7" stroke-width="1.5" stroke-dasharray="3,3"/>
+<rect x="1222.0" y="100" width="116" height="34" rx="4" fill="#FFFFFF" stroke="#3D5A80" stroke-width="1.5"/>
+<text x="1280.0" y="114.0" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="12.5" font-weight="700" fill="#14231F" text-anchor="middle">insight-svc</text>
+<text x="1280.0" y="129.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="9" fill="#4A5750" text-anchor="middle">:8085</text>
+<line x1="1280.0" y1="134" x2="1280.0" y2="910" stroke="#D8DDD7" stroke-width="1.5" stroke-dasharray="3,3"/>
+<line x1="40" y1="170" x2="1300" y2="170" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="40" y="161" width="139.2" height="16" fill="#EDF0F2"/>
+<text x="46" y="173" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" font-weight="700" fill="#1F6F54" letter-spacing="0.6">1 · SYNCHRONOUS CREATE</text>
+<line x1="60.0" y1="196" x2="234.28571428571428" y2="196" stroke="#14231F" stroke-width="1.5"  marker-end="url(#arrowSolid)"/>
+<rect x="80.54285714285714" y="179.0" width="133.2" height="15" fill="#EDF0F2" opacity="0.92"/>
+<text x="147.14285714285714" y="190.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750" text-anchor="middle">POST /api/transactions</text>
+<line x1="234.28571428571428" y1="220" x2="408.57142857142856" y2="220" stroke="#14231F" stroke-width="1.5"  marker-end="url(#arrowSolid)"/>
+<rect x="266.02857142857147" y="203.0" width="110.8" height="15" fill="#EDF0F2" opacity="0.92"/>
+<text x="321.42857142857144" y="214.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750" text-anchor="middle">X-User-Id injected</text>
+<line x1="408.57142857142856" y1="244" x2="408.57142857142856" y2="244" stroke="#4A5750" stroke-width="1.5"  marker-end="url(#arrowSoft)"/>
+<rect x="355.97142857142853" y="227.0" width="105.19999999999999" height="15" fill="#EDF0F2" opacity="0.92"/>
+<text x="408.57142857142856" y="238.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750" text-anchor="middle">save row: PENDING</text>
+<text x="414.57142857142856" y="257" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="8.5" fill="#4A5750" font-style="italic">R2DBC insert</text>
+<line x1="408.57142857142856" y1="266" x2="234.28571428571428" y2="266" stroke="#14231F" stroke-width="1.5"  marker-end="url(#arrowSolid)"/>
+<rect x="257.62857142857143" y="249.0" width="127.6" height="15" fill="#EDF0F2" opacity="0.92"/>
+<text x="321.42857142857144" y="260.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750" text-anchor="middle">201 Created (PENDING)</text>
+<line x1="234.28571428571428" y1="290" x2="60.0" y2="290" stroke="#14231F" stroke-width="1.5"  marker-end="url(#arrowSolid)"/>
+<rect x="69.34285714285714" y="273.0" width="155.6" height="15" fill="#EDF0F2" opacity="0.92"/>
+<text x="147.14285714285714" y="284.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750" text-anchor="middle">row appears, spinner badge</text>
+<line x1="40" y1="320" x2="1300" y2="320" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="40" y="311" width="150.39999999999998" height="16" fill="#EDF0F2"/>
+<text x="46" y="323" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" font-weight="700" fill="#3D5A80" letter-spacing="0.6">2 · ASYNC CATEGORIZATION</text>
+<line x1="408.57142857142856" y1="346" x2="582.8571428571429" y2="346" stroke="#3D5A80" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowSlate)"/>
+<rect x="412.31428571428575" y="329.0" width="166.79999999999998" height="15" fill="#EDF0F2" opacity="0.92"/>
+<text x="495.7142857142857" y="340.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750" text-anchor="middle">publish categorization-queue</text>
+<text x="414.57142857142856" y="359" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="8.5" fill="#4A5750" font-style="italic">groupId = transactionId</text>
+<line x1="582.8571428571429" y1="390" x2="757.1428571428571" y2="390" stroke="#14231F" stroke-width="1.5"  marker-end="url(#arrowSolid)"/>
+<rect x="600.6" y="373.0" width="138.79999999999998" height="15" fill="#EDF0F2" opacity="0.92"/>
+<text x="670.0" y="384.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750" text-anchor="middle">categorize(description)</text>
+<line x1="757.1428571428571" y1="414" x2="582.8571428571429" y2="414" stroke="#14231F" stroke-width="1.5"  marker-end="url(#arrowSolid)"/>
+<rect x="617.4" y="397.0" width="105.19999999999999" height="15" fill="#EDF0F2" opacity="0.92"/>
+<text x="670.0" y="408.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750" text-anchor="middle">category = DINING</text>
+<line x1="582.8571428571429" y1="442" x2="408.57142857142856" y2="442" stroke="#14231F" stroke-width="1.5"  marker-end="url(#arrowSolid)"/>
+<rect x="409.51428571428573" y="425.0" width="172.39999999999998" height="15" fill="#EDF0F2" opacity="0.92"/>
+<text x="495.7142857142857" y="436.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750" text-anchor="middle">PUT /internal/category-update</text>
+<line x1="408.57142857142856" y1="466" x2="60.0" y2="466" stroke="#1F6F54" stroke-width="1.5"  marker-end="url(#arrowSolid)"/>
+<rect x="159.28571428571428" y="449.0" width="150.0" height="15" fill="#EDF0F2" opacity="0.92"/>
+<text x="234.28571428571428" y="460.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750" text-anchor="middle">WS push: category updated</text>
+<text x="66.0" y="479" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="8.5" fill="#4A5750" font-style="italic">badge stamps to real category</text>
+<line x1="582.8571428571429" y1="508" x2="931.4285714285713" y2="508" stroke="#C48A1C" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowAmber)"/>
+<rect x="676.5428571428571" y="491.0" width="161.2" height="15" fill="#EDF0F2" opacity="0.92"/>
+<text x="757.1428571428571" y="502.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750" text-anchor="middle">publish budget-events-queue</text>
+<text x="588.8571428571429" y="521" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="8.5" fill="#4A5750" font-style="italic">groupId = userId+category</text>
+<line x1="40" y1="552" x2="1300" y2="552" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="40" y="543" width="150.39999999999998" height="16" fill="#EDF0F2"/>
+<text x="46" y="555" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" font-weight="700" fill="#C48A1C" letter-spacing="0.6">3 · ASYNC BUDGET + ALERT</text>
+<line x1="931.4285714285713" y1="578" x2="931.4285714285713" y2="578" stroke="#4A5750" stroke-width="1.5"  marker-end="url(#arrowSoft)"/>
+<rect x="870.4285714285713" y="561.0" width="122.0" height="15" fill="#EDF0F2" opacity="0.92"/>
+<text x="931.4285714285713" y="572.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750" text-anchor="middle">upsert spend_summary</text>
+<text x="937.4285714285713" y="591" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="8.5" fill="#4A5750" font-style="italic">idempotent via spend_events</text>
+<line x1="931.4285714285713" y1="610" x2="1280.0" y2="610" stroke="#3D5A80" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowSlate)"/>
+<rect x="1025.1142857142859" y="593.0" width="161.2" height="15" fill="#EDF0F2" opacity="0.92"/>
+<text x="1105.7142857142858" y="604.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750" text-anchor="middle">publish insight-touch-queue</text>
+<text x="937.4285714285713" y="623" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="8.5" fill="#4A5750" font-style="italic">cheap timestamp only</text>
+<line x1="931.4285714285713" y1="652" x2="1105.7142857142858" y2="652" stroke="#B23A34" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowRed)"/>
+<rect x="937.9714285714285" y="635.0" width="161.2" height="15" fill="#EDF0F2" opacity="0.92"/>
+<text x="1018.5714285714286" y="646.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750" text-anchor="middle">publish budget-breach-queue</text>
+<text x="937.4285714285713" y="665" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="8.5" fill="#4A5750" font-style="italic">only if threshold crossed</text>
+<line x1="1105.7142857142858" y1="696" x2="1105.7142857142858" y2="696" stroke="#4A5750" stroke-width="1.5"  marker-end="url(#arrowSoft)"/>
+<rect x="1016.7142857142858" y="679.0" width="178.0" height="15" fill="#EDF0F2" opacity="0.92"/>
+<text x="1105.7142857142858" y="690.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750" text-anchor="middle">SNS publish -&gt; filter policies</text>
+<text x="1111.7142857142858" y="709" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="8.5" fill="#4A5750" font-style="italic">fans to EMAIL / SMS subscribers</text>
+<line x1="40" y1="734" x2="1300" y2="734" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="40" y="725" width="212.0" height="16" fill="#EDF0F2"/>
+<text x="46" y="737" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" font-weight="700" fill="#3D5A80" letter-spacing="0.6">4 &#183; LAZY INSIGHT REFRESH (NEXT GET)</text>
+<line x1="60.0" y1="760" x2="234.28571428571428" y2="760" stroke="#14231F" stroke-width="1.5"  marker-end="url(#arrowSolid)"/>
+<rect x="94.54285714285714" y="743.0" width="105.19999999999999" height="15" fill="#EDF0F2" opacity="0.92"/>
+<text x="147.14285714285714" y="754.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750" text-anchor="middle">GET /api/insights</text>
+<line x1="234.28571428571428" y1="784" x2="1280.0" y2="784" stroke="#14231F" stroke-width="1.5"  marker-end="url(#arrowSolid)"/>
+<line x1="1280.0" y1="784" x2="1280.0" y2="784" stroke="#4A5750" stroke-width="1.5"  marker-end="url(#arrowSoft)"/>
+<rect x="1202.2" y="767.0" width="155.6" height="15" fill="#EDF0F2" opacity="0.92"/>
+<text x="1280.0" y="778.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750" text-anchor="middle">generatedAt &lt; touched-at ?</text>
+<text x="1286.0" y="797" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="8.5" fill="#4A5750" font-style="italic">getIfFresh — cache-miss check</text>
+<line x1="1280.0" y1="816" x2="931.4285714285713" y2="816" stroke="#3D5A80" stroke-width="1.5"  marker-end="url(#arrowSolid)"/>
+<rect x="1025.1142857142859" y="799.0" width="161.2" height="15" fill="#EDF0F2" opacity="0.92"/>
+<text x="1105.7142857142858" y="810.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750" text-anchor="middle">fan-out (CompletableFuture)</text>
+<line x1="1280.0" y1="842" x2="757.1428571428571" y2="842" stroke="#14231F" stroke-width="1.5"  marker-end="url(#arrowSolid)"/>
+<rect x="968.7714285714286" y="825.0" width="99.6" height="15" fill="#EDF0F2" opacity="0.92"/>
+<text x="1018.5714285714286" y="836.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750" text-anchor="middle">generate summary</text>
+<line x1="1280.0" y1="868" x2="234.28571428571428" y2="868" stroke="#14231F" stroke-width="1.5"  marker-end="url(#arrowSolid)"/>
+<rect x="698.9428571428571" y="851.0" width="116.39999999999999" height="15" fill="#EDF0F2" opacity="0.92"/>
+<text x="757.1428571428571" y="862.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750" text-anchor="middle">fresh InsightResult</text>
+<line x1="234.28571428571428" y1="892" x2="60.0" y2="892" stroke="#14231F" stroke-width="1.5"  marker-end="url(#arrowSolid)"/>
+<rect x="72.14285714285714" y="875.0" width="150.0" height="15" fill="#EDF0F2" opacity="0.92"/>
+<text x="147.14285714285714" y="886.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750" text-anchor="middle">updated tips &amp; categories</text>
+</svg>

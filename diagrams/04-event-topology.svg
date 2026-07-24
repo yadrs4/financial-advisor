@@ -1,0 +1,145 @@
+<svg viewBox="0 0 1300 920" width="1300" height="920" xmlns="http://www.w3.org/2000/svg">
+<title>Event &amp; Queue Topology</title>
+<defs>
+  <marker id="arrowSolid" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+    <path d="M0,0 L7,3.5 L0,7 Z" fill="#14231F"/>
+  </marker>
+  <marker id="arrowSoft" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+    <path d="M0,0 L7,3.5 L0,7 Z" fill="#4A5750"/>
+  </marker>
+  <marker id="arrowAmber" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+    <path d="M0,0 L7,3.5 L0,7 Z" fill="#C48A1C"/>
+  </marker>
+  <marker id="arrowSlate" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+    <path d="M0,0 L7,3.5 L0,7 Z" fill="#3D5A80"/>
+  </marker>
+  <marker id="arrowRed" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+    <path d="M0,0 L7,3.5 L0,7 Z" fill="#B23A34"/>
+  </marker>
+</defs>
+<rect x="0" y="0" width="1300" height="920" fill="#EDF0F2"/>
+
+<line x1="0" y1="90" x2="1300" y2="90" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="116" x2="1300" y2="116" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="142" x2="1300" y2="142" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="168" x2="1300" y2="168" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="194" x2="1300" y2="194" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="220" x2="1300" y2="220" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="246" x2="1300" y2="246" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="272" x2="1300" y2="272" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="298" x2="1300" y2="298" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="324" x2="1300" y2="324" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="350" x2="1300" y2="350" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="376" x2="1300" y2="376" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="402" x2="1300" y2="402" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="428" x2="1300" y2="428" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="454" x2="1300" y2="454" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="480" x2="1300" y2="480" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="506" x2="1300" y2="506" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="532" x2="1300" y2="532" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="558" x2="1300" y2="558" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="584" x2="1300" y2="584" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="610" x2="1300" y2="610" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="636" x2="1300" y2="636" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="662" x2="1300" y2="662" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="688" x2="1300" y2="688" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="714" x2="1300" y2="714" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="740" x2="1300" y2="740" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="766" x2="1300" y2="766" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="792" x2="1300" y2="792" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="818" x2="1300" y2="818" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="844" x2="1300" y2="844" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="870" x2="1300" y2="870" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="896" x2="1300" y2="896" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+
+<text x="40" y="46" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="26" font-weight="700" fill="#14231F" letter-spacing="-0.3">Event Topology</text>
+<text x="40" y="68" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="11" fill="#4A5750" letter-spacing="0.5">SQS / SNS MESSAGE FLOW, GROUPING KEYS &amp; DEAD-LETTER STRATEGY</text>
+<line x1="40" y1="80" x2="1260" y2="80" stroke="#14231F" stroke-width="1.5"/>
+
+<rect x="40" y="115" width="210" height="52" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="40" y="115" width="3" height="52" fill="#1F6F54"/>
+<text x="56" y="136" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="13" font-weight="600" fill="#14231F">categorization-service</text>
+<text x="56" y="151" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">publishes on transaction create</text>
+<rect x="420" y="116" width="300" height="50" rx="25" fill="#FFFFFF" stroke="#3D5A80" stroke-width="1.5"/>
+<text x="570.0" y="138" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10.5" font-weight="700" fill="#14231F" text-anchor="middle">CATEGORIZATION-QUEUE.FIFO</text>
+<text x="570.0" y="153" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="8.5" fill="#4A5750" text-anchor="middle">groupId = transactionId</text>
+<rect x="900" y="115" width="210" height="52" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="900" y="115" width="3" height="52" fill="#3D5A80"/>
+<text x="916" y="136" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="13" font-weight="600" fill="#14231F">categorization-service</text>
+<text x="916" y="151" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">consumes, calls Claude</text>
+<line x1="250" y1="141" x2="420" y2="141" stroke="#3D5A80" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowSlate)"/>
+<line x1="720" y1="141" x2="900" y2="141" stroke="#3D5A80" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowSlate)"/>
+<rect x="460" y="177" width="220" height="34" rx="4" fill="#F7E8E7" stroke="#B23A34" stroke-width="1" stroke-dasharray="3,2"/>
+<text x="570.0" y="198" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="9" font-weight="700" fill="#B23A34" text-anchor="middle">categorization-queue-dlq (maxReceive=3)</text>
+<line x1="570.0" y1="165" x2="570.0" y2="177" stroke="#B23A34" stroke-width="1.2" stroke-dasharray="3,2"/>
+<rect x="40" y="230" width="210" height="52" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="40" y="230" width="3" height="52" fill="#3D5A80"/>
+<text x="56" y="251" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="13" font-weight="600" fill="#14231F">categorization-service</text>
+<text x="56" y="266" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">publishes after category saved</text>
+<rect x="420" y="231" width="300" height="50" rx="25" fill="#FFFFFF" stroke="#C48A1C" stroke-width="1.5"/>
+<text x="570.0" y="253" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10.5" font-weight="700" fill="#14231F" text-anchor="middle">BUDGET-EVENTS-QUEUE.FIFO</text>
+<text x="570.0" y="268" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="8.5" fill="#4A5750" text-anchor="middle">groupId = userId + category</text>
+<rect x="900" y="230" width="210" height="52" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="900" y="230" width="3" height="52" fill="#C48A1C"/>
+<text x="916" y="251" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="13" font-weight="600" fill="#14231F">budget-service</text>
+<text x="916" y="266" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">upserts spend_summary</text>
+<line x1="250" y1="256" x2="420" y2="256" stroke="#C48A1C" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowAmber)"/>
+<line x1="720" y1="256" x2="900" y2="256" stroke="#C48A1C" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowAmber)"/>
+<rect x="460" y="292" width="220" height="34" rx="4" fill="#F7E8E7" stroke="#B23A34" stroke-width="1" stroke-dasharray="3,2"/>
+<text x="570.0" y="313" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="9" font-weight="700" fill="#B23A34" text-anchor="middle">budget-events-queue-dlq (maxReceive=3)</text>
+<line x1="570.0" y1="280" x2="570.0" y2="292" stroke="#B23A34" stroke-width="1.2" stroke-dasharray="3,2"/>
+<rect x="40" y="345" width="210" height="52" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="40" y="345" width="3" height="52" fill="#C48A1C"/>
+<text x="56" y="366" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="13" font-weight="600" fill="#14231F">budget-service</text>
+<text x="56" y="381" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">publishes on threshold crossed</text>
+<rect x="420" y="346" width="300" height="50" rx="25" fill="#FFFFFF" stroke="#B23A34" stroke-width="1.5"/>
+<text x="570.0" y="368" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10.5" font-weight="700" fill="#14231F" text-anchor="middle">BUDGET-BREACH-QUEUE.FIFO</text>
+<text x="570.0" y="383" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="8.5" fill="#4A5750" text-anchor="middle">groupId = userId + category</text>
+<rect x="900" y="345" width="210" height="52" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="900" y="345" width="3" height="52" fill="#B23A34"/>
+<text x="916" y="366" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="13" font-weight="600" fill="#14231F">alert-service</text>
+<text x="916" y="381" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">checks prefs, fans via SNS</text>
+<line x1="250" y1="371" x2="420" y2="371" stroke="#B23A34" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowRed)"/>
+<line x1="720" y1="371" x2="900" y2="371" stroke="#B23A34" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowRed)"/>
+<rect x="460" y="407" width="220" height="34" rx="4" fill="#F7E8E7" stroke="#B23A34" stroke-width="1" stroke-dasharray="3,2"/>
+<text x="570.0" y="428" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="9" font-weight="700" fill="#B23A34" text-anchor="middle">budget-breach-queue-dlq (maxReceive=3)</text>
+<line x1="570.0" y1="395" x2="570.0" y2="407" stroke="#B23A34" stroke-width="1.2" stroke-dasharray="3,2"/>
+<rect x="40" y="460" width="210" height="52" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="40" y="460" width="3" height="52" fill="#C48A1C"/>
+<text x="56" y="481" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="13" font-weight="600" fill="#14231F">budget-service</text>
+<text x="56" y="496" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">publishes on every spend mutation</text>
+<rect x="420" y="461" width="300" height="50" rx="25" fill="#FFFFFF" stroke="#3D5A80" stroke-width="1.5"/>
+<text x="570.0" y="483" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10.5" font-weight="700" fill="#14231F" text-anchor="middle">INSIGHT-TOUCH-QUEUE</text>
+<text x="570.0" y="498" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="8.5" fill="#4A5750" text-anchor="middle">standard — no ordering needed</text>
+<rect x="900" y="460" width="210" height="52" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="900" y="460" width="3" height="52" fill="#3D5A80"/>
+<text x="916" y="481" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="13" font-weight="600" fill="#14231F">insight-service</text>
+<text x="916" y="496" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">advances freshness marker</text>
+<line x1="250" y1="486" x2="420" y2="486" stroke="#3D5A80" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowSlate)"/>
+<line x1="720" y1="486" x2="900" y2="486" stroke="#3D5A80" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowSlate)"/>
+<rect x="460" y="522" width="220" height="34" rx="4" fill="#F7E8E7" stroke="#B23A34" stroke-width="1" stroke-dasharray="3,2"/>
+<text x="570.0" y="543" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="9" font-weight="700" fill="#B23A34" text-anchor="middle">insight-touch-dlq (maxReceive=3)</text>
+<line x1="570.0" y1="510" x2="570.0" y2="522" stroke="#B23A34" stroke-width="1.2" stroke-dasharray="3,2"/>
+<text x="900" y="329" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10.5" font-weight="600" fill="#4A5750" letter-spacing="1.2">FAN-OUT DETAIL (ROW 3)</text>
+<rect x="900" y="610" width="360" height="150" rx="6" fill="#FFFFFF" stroke="#B23A34" stroke-width="1.2"/>
+<text x="916" y="634" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10.5" font-weight="700" fill="#B23A34" letter-spacing="0.5">BUDGET-ALERTS-TOPIC (SNS)</text>
+<line x1="916" y1="642" x2="1244" y2="642" stroke="#D8DDD7"/>
+<text x="916" y="660" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="10" fill="#4A5750">message attribute: notificationTypes</text>
+<rect x="916" y="672" width="90" height="22" rx="11.0" fill="#E6F0EC" stroke="#1F6F54" stroke-width="1" opacity="0.9"/>
+<text x="961.0" y="687.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" font-weight="600" fill="#1F6F54" text-anchor="middle" letter-spacing="0.3">EMAIL sub</text>
+<rect x="1020" y="672" width="90" height="22" rx="11.0" fill="#F9F0DD" stroke="#C48A1C" stroke-width="1" opacity="0.9"/>
+<text x="1065.0" y="687.0" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" font-weight="600" fill="#C48A1C" text-anchor="middle" letter-spacing="0.3">SMS sub</text>
+<text x="916" y="718" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="9.5" fill="#4A5750">filter policy per subscription — adding a</text>
+<text x="916" y="733" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="9.5" fill="#4A5750">new channel needs a new subscription only,</text>
+<text x="916" y="748" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="9.5" fill="#4A5750">no code change in alert-service.</text>
+<rect x="40" y="610" width="300" height="86" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<text x="54" y="630" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" font-weight="700" fill="#14231F" letter-spacing="1">LEGEND</text>
+<line x1="54" y1="637" x2="326" y2="637" stroke="#D8DDD7"/>
+<line x1="54" y1="650" x2="78" y2="650" stroke="#3D5A80" stroke-width="2" stroke-dasharray="5,4"/>
+<text x="86" y="654" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="10.5" fill="#14231F">categorization / insight path</text>
+<line x1="54" y1="670" x2="78" y2="670" stroke="#C48A1C" stroke-width="2" stroke-dasharray="5,4"/>
+<text x="86" y="674" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="10.5" fill="#14231F">budget-events path</text>
+<line x1="54" y1="690" x2="78" y2="690" stroke="#B23A34" stroke-width="2" stroke-dasharray="5,4"/>
+<text x="86" y="694" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="10.5" fill="#14231F">breach / DLQ path</text>
+<text x="40" y="896" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="9.5" fill="#4A5750">FIG. 4 &#8212; groupId scoped to userId+category (not userId alone) limits blast radius of one stuck message to a single category.</text>
+</svg>

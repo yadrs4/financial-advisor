@@ -1,0 +1,181 @@
+<svg viewBox="0 0 1400 940" width="1400" height="940" xmlns="http://www.w3.org/2000/svg">
+<title>System Architecture — AI-Powered Finance Advisor</title>
+<defs>
+  <marker id="arrowSolid" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+    <path d="M0,0 L7,3.5 L0,7 Z" fill="#14231F"/>
+  </marker>
+  <marker id="arrowSoft" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+    <path d="M0,0 L7,3.5 L0,7 Z" fill="#4A5750"/>
+  </marker>
+  <marker id="arrowAmber" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+    <path d="M0,0 L7,3.5 L0,7 Z" fill="#C48A1C"/>
+  </marker>
+  <marker id="arrowSlate" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+    <path d="M0,0 L7,3.5 L0,7 Z" fill="#3D5A80"/>
+  </marker>
+  <marker id="arrowRed" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+    <path d="M0,0 L7,3.5 L0,7 Z" fill="#B23A34"/>
+  </marker>
+</defs>
+<rect x="0" y="0" width="1400" height="940" fill="#EDF0F2"/>
+
+<line x1="0" y1="90" x2="1400" y2="90" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="116" x2="1400" y2="116" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="142" x2="1400" y2="142" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="168" x2="1400" y2="168" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="194" x2="1400" y2="194" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="220" x2="1400" y2="220" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="246" x2="1400" y2="246" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="272" x2="1400" y2="272" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="298" x2="1400" y2="298" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="324" x2="1400" y2="324" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="350" x2="1400" y2="350" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="376" x2="1400" y2="376" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="402" x2="1400" y2="402" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="428" x2="1400" y2="428" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="454" x2="1400" y2="454" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="480" x2="1400" y2="480" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="506" x2="1400" y2="506" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="532" x2="1400" y2="532" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="558" x2="1400" y2="558" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="584" x2="1400" y2="584" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="610" x2="1400" y2="610" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="636" x2="1400" y2="636" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="662" x2="1400" y2="662" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="688" x2="1400" y2="688" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="714" x2="1400" y2="714" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="740" x2="1400" y2="740" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="766" x2="1400" y2="766" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="792" x2="1400" y2="792" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="818" x2="1400" y2="818" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="844" x2="1400" y2="844" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="870" x2="1400" y2="870" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="896" x2="1400" y2="896" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+<line x1="0" y1="922" x2="1400" y2="922" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
+
+<text x="40" y="46" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="26" font-weight="700" fill="#14231F" letter-spacing="-0.3">System Architecture</text>
+<text x="40" y="68" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="11" fill="#4A5750" letter-spacing="0.5">AI-POWERED FINANCIAL ADVISOR — FULL SYSTEM MAP</text>
+<line x1="40" y1="80" x2="1360" y2="80" stroke="#14231F" stroke-width="1.5"/>
+
+<text x="40" y="108" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10.5" font-weight="600" fill="#4A5750" letter-spacing="1.2">CLIENT</text>
+<rect x="40" y="116" width="220" height="44" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="40" y="116" width="3" height="44" fill="#14231F"/>
+<text x="56" y="137" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="13" font-weight="600" fill="#14231F">React SPA</text>
+<text x="56" y="152" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">Redux Toolkit + Axios + WS</text>
+<path d="M150,160 L150,176" fill="none" stroke="#14231F" stroke-width="1.5" marker-end="url(#arrowSolid)"/>
+<rect x="40" y="176" width="220" height="44" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="40" y="176" width="3" height="44" fill="#4A5750"/>
+<text x="56" y="197" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="13" font-weight="600" fill="#14231F">Vercel</text>
+<text x="56" y="212" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">static hosting &#183; own edge CDN</text>
+<path d="M260,168 L270,168" fill="none" stroke="#14231F" stroke-width="1.5" marker-end="url(#arrowSolid)"/>
+<path d="M390,168 L400,168" fill="none" stroke="#14231F" stroke-width="1.5" marker-end="url(#arrowSolid)"/>
+<text x="330" y="132" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="9" fill="#4A5750" text-anchor="middle">HTTPS / WSS</text>
+<rect x="270" y="140" width="120" height="56" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="270" y="140" width="3" height="56" fill="#14231F"/>
+<text x="286" y="157" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="12" font-weight="600" fill="#14231F">CloudFront &#8594;</text>
+<text x="286" y="172" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="9" fill="#4A5750">Application Load</text>
+<text x="286" y="185" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="9" fill="#4A5750">Balancer &#183; :8080</text>
+<text x="400" y="108" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10.5" font-weight="600" fill="#4A5750" letter-spacing="1.2">EDGE</text>
+<rect x="400" y="116" width="230" height="128" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="400" y="116" width="3" height="128" fill="#1F6F54"/>
+<text x="416" y="137" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="13" font-weight="600" fill="#14231F">gateway-service</text>
+<text x="416" y="152" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">:8080  WebFlux / R2DBC</text>
+<text x="416" y="168" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="9.5" fill="#4A5750">&#8226; JwtAuthFilter</text>
+<text x="416" y="183" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="9.5" fill="#4A5750">&#8226; OriginVerifyFilter</text>
+<text x="416" y="198" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="9.5" fill="#4A5750">&#8226; UserPermissionFilter</text>
+<text x="416" y="213" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="9.5" fill="#4A5750">&#8226; Rate Limit Filters</text>
+<text x="416" y="228" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="9.5" fill="#4A5750">&#8226; CORS · WS proxy</text>
+<text x="700" y="92" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10.5" font-weight="600" fill="#4A5750" letter-spacing="1.2">SERVICES</text>
+<rect x="700" y="100" width="230" height="58" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="700" y="100" width="3" height="58" fill="#1F6F54"/>
+<text x="716" y="121" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="13" font-weight="600" fill="#14231F">transaction-service</text>
+<text x="716" y="136" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">:8081  WebFlux / R2DBC</text>
+<path d="M630,180 L668.5,180 L668.5,129.0 L700,129.0" fill="none" stroke="#4A5750" stroke-width="1.5"  marker-end="url(#arrowSoft)"/>
+<rect x="700" y="178" width="230" height="58" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="700" y="178" width="3" height="58" fill="#3D5A80"/>
+<text x="716" y="199" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="13" font-weight="600" fill="#14231F">categorization-service</text>
+<text x="716" y="214" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">:8082  MVC / SDK v2</text>
+<path d="M630,180 L668.5,180 L668.5,207.0 L700,207.0" fill="none" stroke="#4A5750" stroke-width="1.5"  marker-end="url(#arrowSoft)"/>
+<rect x="700" y="256" width="230" height="58" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="700" y="256" width="3" height="58" fill="#C48A1C"/>
+<text x="716" y="277" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="13" font-weight="600" fill="#14231F">budget-service</text>
+<text x="716" y="292" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">:8083  MVC / JPA</text>
+<path d="M630,180 L668.5,180 L668.5,285.0 L700,285.0" fill="none" stroke="#4A5750" stroke-width="1.5"  marker-end="url(#arrowSoft)"/>
+<rect x="700" y="334" width="230" height="58" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="700" y="334" width="3" height="58" fill="#B23A34"/>
+<text x="716" y="355" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="13" font-weight="600" fill="#14231F">alert-service</text>
+<text x="716" y="370" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">:8084  MVC / JPA</text>
+<path d="M630,180 L668.5,180 L668.5,363.0 L700,363.0" fill="none" stroke="#4A5750" stroke-width="1.5"  marker-end="url(#arrowSoft)"/>
+<rect x="700" y="412" width="230" height="58" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="700" y="412" width="3" height="58" fill="#3D5A80"/>
+<text x="716" y="433" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="13" font-weight="600" fill="#14231F">insight-service</text>
+<text x="716" y="448" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">:8085  WebFlux (private)</text>
+<path d="M630,180 L668.5,180 L668.5,441.0 L700,441.0" fill="none" stroke="#4A5750" stroke-width="1.5"  marker-end="url(#arrowSoft)"/>
+<text x="1010" y="92" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10.5" font-weight="600" fill="#4A5750" letter-spacing="1.2">DATA</text>
+<rect x="1010" y="100" width="250" height="50" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="1010" y="100" width="3" height="50" fill="#14231F"/>
+<text x="1026" y="121" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="13" font-weight="600" fill="#14231F">PostgreSQL</text>
+<text x="1026" y="136" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">database-per-service</text>
+<rect x="1010" y="166" width="250" height="50" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="1010" y="166" width="3" height="50" fill="#14231F"/>
+<text x="1026" y="187" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="13" font-weight="600" fill="#14231F">Redis</text>
+<text x="1026" y="202" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">shared: gateway + insight</text>
+<text x="1010" y="246" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10.5" font-weight="600" fill="#4A5750" letter-spacing="1.2">EXTERNAL APIS</text>
+<rect x="1010" y="254" width="250" height="62" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="1010" y="254" width="3" height="62" fill="#3D5A80"/>
+<text x="1026" y="275" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="13" font-weight="600" fill="#14231F">Claude API</text>
+<text x="1026" y="290" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">categorization + insight</text>
+<rect x="1010" y="332" width="250" height="50" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="1010" y="332" width="3" height="50" fill="#3D5A80"/>
+<text x="1026" y="353" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="13" font-weight="600" fill="#14231F">Plaid (Sandbox)</text>
+<text x="1026" y="368" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">bank sync — Premium only</text>
+<path d="M930,129.0 L942,129.0 L942,125.0 L1010,125.0" fill="none" stroke="#4A5750" stroke-width="1.5"  marker-end="url(#arrowSoft)"/>
+<path d="M930,285.0 L942,285.0 L942,125.0 L1010,125.0" fill="none" stroke="#4A5750" stroke-width="1.5"  marker-end="url(#arrowSoft)"/>
+<path d="M930,363.0 L942,363.0 L942,125.0 L1010,125.0" fill="none" stroke="#4A5750" stroke-width="1.5"  marker-end="url(#arrowSoft)"/>
+<path d="M930,441.0 L958,441.0 L958,191.0 L1010,191.0" fill="none" stroke="#4A5750" stroke-width="1.5"  marker-end="url(#arrowSoft)"/>
+<path d="M630,135 L630,95 L990,95 L990,191.0 L1010,191.0" fill="none" stroke="#4A5750" stroke-width="1.5" marker-end="url(#arrowSoft)"/>
+<path d="M930,207.0 L974,207.0 L974,285.0 L1010,285.0" fill="none" stroke="#3D5A80" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowSlate)"/>
+<path d="M930,441.0 L974,441.0 L974,271.0 L1010,271.0" fill="none" stroke="#3D5A80" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowSlate)"/>
+<path d="M930,129.0 L990,129.0 L990,357.0 L1010,357.0" fill="none" stroke="#3D5A80" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowSlate)"/>
+<text x="700" y="546" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10.5" font-weight="600" fill="#4A5750" letter-spacing="1.2">ASYNC MESSAGING — AWS SQS / SNS</text>
+<rect x="700" y="560" width="190" height="46" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="700" y="560" width="3" height="46" fill="#3D5A80"/>
+<text x="716" y="581" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10.5" font-weight="600" fill="#14231F">categorization-queue</text>
+<text x="716" y="596" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">FIFO · groupId=txnId</text>
+<rect x="900" y="560" width="190" height="46" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="900" y="560" width="3" height="46" fill="#C48A1C"/>
+<text x="916" y="581" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10.5" font-weight="600" fill="#14231F">budget-events-queue</text>
+<text x="916" y="596" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">FIFO · groupId=userId+cat</text>
+<rect x="1100" y="560" width="190" height="46" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="1100" y="560" width="3" height="46" fill="#B23A34"/>
+<text x="1116" y="581" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10.5" font-weight="600" fill="#14231F">budget-breach-queue</text>
+<text x="1116" y="596" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">FIFO(userId+cat) -&gt; SNS</text>
+<rect x="700" y="618" width="190" height="40" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="700" y="618" width="3" height="40" fill="#3D5A80"/>
+<text x="716" y="639" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10.5" font-weight="600" fill="#14231F">insight-touch-queue</text>
+<text x="716" y="654" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">standard · cache signal</text>
+<rect x="900" y="618" width="190" height="40" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="900" y="618" width="3" height="40" fill="#B23A34"/>
+<text x="916" y="639" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10.5" font-weight="600" fill="#14231F">budget-alerts-topic</text>
+<text x="916" y="654" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">SNS · EMAIL/SMS filters</text>
+<rect x="1100" y="618" width="190" height="40" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<rect x="1100" y="618" width="3" height="40" fill="#4A5750"/>
+<text x="1116" y="639" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10.5" font-weight="600" fill="#14231F">DLQs (x4)</text>
+<text x="1116" y="654" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">maxReceive=3 -&gt; alarm</text>
+<path d="M815,158 L815,359.0 L795,359.0 L795,560" fill="none" stroke="#3D5A80" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowSlate)"/>
+<path d="M815,236 L815,398.0 L995,398.0 L995,560" fill="none" stroke="#C48A1C" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowAmber)"/>
+<path d="M815,314 L815,437.0 L1195,437.0 L1195,560" fill="none" stroke="#B23A34" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowRed)"/>
+<path d="M850,314 L850,466.0 L795,466.0 L795,618" fill="none" stroke="#3D5A80" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowSlate)"/>
+<rect x="700" y="700" width="300" height="106" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
+<text x="714" y="720" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" font-weight="700" fill="#14231F" letter-spacing="1">LEGEND</text>
+<line x1="714" y1="727" x2="986" y2="727" stroke="#D8DDD7"/>
+<line x1="714" y1="740" x2="738" y2="740" stroke="#14231F" stroke-width="2"/>
+<text x="746" y="744" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="10.5" fill="#14231F">Synchronous HTTP call</text>
+<line x1="714" y1="760" x2="738" y2="760" stroke="#4A5750" stroke-width="2"/>
+<text x="746" y="764" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="10.5" fill="#14231F">Owned data access</text>
+<line x1="714" y1="780" x2="738" y2="780" stroke="#3D5A80" stroke-width="2" stroke-dasharray="5,4"/>
+<text x="746" y="784" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="10.5" fill="#14231F">External API call</text>
+<line x1="714" y1="800" x2="738" y2="800" stroke="#C48A1C" stroke-width="2" stroke-dasharray="5,4"/>
+<text x="746" y="804" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="10.5" fill="#14231F">Async event (SQS/SNS)</text>
+<text x="40" y="916" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="9.5" fill="#4A5750">FIG. 1 &#8212; every connector is right-angled and colored by kind; no service reads another's database directly.</text>
+</svg>
