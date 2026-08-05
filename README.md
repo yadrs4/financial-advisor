@@ -103,9 +103,11 @@ Some of the important design decisions, each with its real tradeoffs and alterna
 11. WebSocket for live category updates, not client-side polling  [§11](./ARCHITECTURE-DECISIONS.md#11-websocket-for-live-category-updates-not-client-side-polling)
 12. Plaid connection lifecycle — pause/resume, repair, and initial connection are three distinct operations  [§12](./ARCHITECTURE-DECISIONS.md#12-plaid-connection-lifecycle--pauseresume-repair-and-initial-connection-are-three-distinct-operations)
 13. Use of `CompletableFuture`  [§13](./ARCHITECTURE-DECISIONS.md#13-use-of-completablefuture)
-14. SNS message attribute type `String.Array` for multi-channel fan-out  [§14](./ARCHITECTURE-DECISIONS.md#14-sns-message-attribute-type-stringarray-for-multi-channel-fan-out)
-15. Gateway-centralized authentication & authorization, not per-service checks  [§15](./ARCHITECTURE-DECISIONS.md#15-gateway-centralized-authentication--authorization-not-per-service-checks)
-16. `httpOnly` Cookie Authentication over `localStorage` + Bearer Header  [§16](./ARCHITECTURE-DECISIONS.md#16-httponly-cookie-authentication-over-localstorage--bearer-header)
+14. Optimistic locking on `transactions` — fetch-then-save() over a manually-versioned raw query [§14](./ARCHITECTURE-DECISIONS.md#14-optimistic-locking-on-transactions--fetch-then-save-over-a-manually-versioned-raw-query)
+15. `alert-service` consumer concurrency — parallel across groups, serial within them [§15](./ARCHITECTURE-DECISIONS.md#15-alert-service-consumer-concurrency--parallel-across-groups-serial-within-them)
+16. SNS message attribute type `String.Array` for multi-channel fan-out  [§16](./ARCHITECTURE-DECISIONS.md#16-sns-message-attribute-type-stringarray-for-multi-channel-fan-out)
+17. Gateway-centralized authentication & authorization, not per-service checks  [§17](./ARCHITECTURE-DECISIONS.md#17-gateway-centralized-authentication--authorization-not-per-service-checks)
+18. `httpOnly` Cookie Authentication over `localStorage` + Bearer Header  [§18](./ARCHITECTURE-DECISIONS.md#18-httponly-cookie-authentication-over-localstorage--bearer-header)
 
 ---
 

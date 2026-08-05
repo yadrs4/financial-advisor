@@ -291,6 +291,13 @@ itself, checked against already-persisted `Alert` rows, so even if a
 message is re-delivered from the queue or replayed from a DLQ, the user
 will not receive duplicate notifications.
 
+`BudgetBreachConsumer` processes different `MessageGroupId`s
+**concurrently** but messages within the same group strictly **sequentially**
+— parallelizing the whole received batch naively would race against
+`AlertService`'s own check-then-act dedup logic above.
+`ARCHITECTURE-DECISIONS.md` §15 has the full reasoning, including why
+this holds even across multiple consumer instances.
+
 When a budget goal's limit changes mid-month, previously fired alerts
 become stale — their thresholds no longer reflect the current limit. `alert-service` detects this
 change by comparing the incoming breach event's `limitAmount` against the
@@ -391,6 +398,12 @@ for Claude to echo back correctly than an arbitrary-looking string.
 Since `idx` only needs to be unique *within one prompt*, not globally,
 this is a safe, meaningful cost reduction with no correlation-safety
 tradeoff.
+
+**The per-transaction write-back inside a batch is also parallelized**,
+not looped sequentially — each transaction's category write-back and
+budget-queue publish is fully independent of every other's within the
+same batch. See `ARCHITECTURE-DECISIONS.md` §13 for the concurrency
+reasoning.
 
 ### 5.1.1 A real incident: max_tokens exhaustion from an undersized budget
 
@@ -528,6 +541,11 @@ margin above that measured figure.
   `(user_id, idempotency_key)` is what actually enforces correctness
   under concurrency, not application code. See §4.5 and
   `ARCHITECTURE-DECISIONS.md` §8.
+
+
+- **`transactions.version`** (transaction-service) — enables Spring Data R2DBC's automatic
+  optimistic locking on `save()`/`delete()`. See
+  `ARCHITECTURE-DECISIONS.md` §14 for more details.
 
 
 - **`spend_summary`** (budget-service) — the pre-aggregated per-user/
