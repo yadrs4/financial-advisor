@@ -17,4 +17,6 @@ public interface BudgetGoalRepository extends JpaRepository<BudgetGoal, UUID> {
     Optional<BudgetGoal> findByUserIdAndCategory(String userId, Category category);
 
     boolean existsByUserIdAndCategory(String userId, Category category);
+
+    Optional<BudgetGoal> findByIdAndUserId(UUID id, String userId);
 }

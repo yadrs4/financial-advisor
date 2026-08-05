@@ -20,6 +20,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -54,34 +55,29 @@ public class BudgetCheckService {
             return;
         }
 
-        if (spendEventRepository.existsById(event.getTransactionId())) {
-            log.info("Transaction {} already processed — skipping duplicate",
-                    event.getTransactionId());
-            return;
-        }
+        spendEventRepository.findById(event.getTransactionId())
+                .ifPresentOrElse(
+                        existing -> handleUpdate(event, category, existing),
+                        () -> handleNewTransaction(event, category)
+                );
+    }
 
-        String transactionMonth = YearMonth.from(
-                LocalDate.parse(event.getDate())
-        ).toString();
+    /**
+     * Original path — genuinely new transaction, never seen this
+     * transactionId before.
+     */
+    private void handleNewTransaction(TransactionEvent event, Category category) {
+        String transactionMonth = YearMonth.from(LocalDate.parse(event.getDate())).toString();
 
         // 1. Record this transaction as processed
         spendEventRepository.save(
-                new SpendEvent(
-                        event.getTransactionId(),
-                        event.getUserId(),
-                        category,
-                        transactionMonth,
-                        event.getAmount()
-                )
+                new SpendEvent(event.getTransactionId(), event.getUserId(), category,
+                        transactionMonth, event.getAmount())
         );
 
         // 2. Upsert spend_summary — budget-service owns this data
         spendSummaryRepository.upsertSpend(
-                event.getUserId(),
-                category.name(),
-                transactionMonth,
-                event.getAmount()
-        );
+                event.getUserId(), category.name(), transactionMonth, event.getAmount());
 
         // 2b. Notify insight-service that this user's spend data changed —
         // fires unconditionally here, before any early returns below, since
@@ -98,16 +94,127 @@ public class BudgetCheckService {
         }
 
         // 4. Check if user has a budget goal for this category
-        var goalOpt = budgetGoalRepository
-                .findByUserIdAndCategory(event.getUserId(), category);
+        budgetGoalRepository.findByUserIdAndCategory(event.getUserId(), category)
+                .ifPresentOrElse(
+                        goal -> checkThresholdAndPublish(goal, transactionMonth, event, false),
+                        () -> log.debug("No budget goal for userId={} category={} — spend tracked, no check needed",
+                                event.getUserId(), category)
+                );
+    }
 
-        if (goalOpt.isEmpty()) {
-            log.debug("No budget goal for userId={} category={} — spend tracked, no check needed",
-                    event.getUserId(), category);
+
+
+    private void handleUpdate(TransactionEvent event, Category newCategory, SpendEvent existing) {
+        Category oldCategory = existing.getCategory();
+        String oldMonth = existing.getMonth();
+        BigDecimal oldAmount = existing.getAmount();
+        String newMonth = YearMonth.from(LocalDate.parse(event.getDate())).toString();
+
+        boolean unchanged = oldCategory.equals(newCategory)
+                && oldMonth.equals(newMonth)
+                && oldAmount.compareTo(event.getAmount()) == 0;
+
+        if (unchanged) {
+            log.debug("No effective spend change for transactionId={} — category/month/amount identical, skipping", event.getTransactionId());
             return;
         }
 
-        checkThresholdAndPublish(goalOpt.get(), transactionMonth, event ,false);//goalUpdated=false
+        log.info("Updating spend for transactionId={}: (edit, category changed)", event.getTransactionId());
+
+        spendSummaryRepository.subtractSpend(event.getUserId(), oldCategory.name(), oldMonth, oldAmount);
+        spendSummaryRepository.upsertSpend(event.getUserId(), newCategory.name(), newMonth, event.getAmount());
+
+        // SpendEvent is an immutable ledger row (@Getter only, by design —
+        // see its own class doc) — replaced, not mutated in place.
+        spendEventRepository.deleteById(event.getTransactionId());
+        spendEventRepository.save(
+                new SpendEvent(event.getTransactionId(), event.getUserId(), newCategory, newMonth, event.getAmount())
+        );
+
+        insightTouchPublisher.publish(event.getUserId());
+
+        String currentMonth = YearMonth.now().toString();
+        if (newMonth.equals(currentMonth)) {
+            budgetGoalRepository.findByUserIdAndCategory(event.getUserId(), newCategory)
+                    .ifPresent(goal -> checkThresholdAndPublish(goal, newMonth, event, false));
+        }
+    }
+
+    /**
+     * Synchronous counterpart to handleUpdate — for edits where the
+     * description didn't change (so no re-categorization fires, meaning
+     * nothing would otherwise ever notify budget-service that the amount,
+     * date, or type changed). Called directly by transaction-service's
+     * BudgetServiceClient, not via the queue.
+     *
+     * Category is never passed in here — an edit with an unchanged
+     * description never changes category, since category only ever changes
+     * via re-categorization (handleUpdate's path).
+     */
+    @Transactional
+    public void updateSpendForEdit(UUID transactionId, String userId,
+                                   String newType, String newDate, BigDecimal newAmount) {
+
+        var existingOpt = spendEventRepository.findById(transactionId);
+        boolean newIsExpense = "EXPENSE".equalsIgnoreCase(newType);
+
+        if (existingOpt.isEmpty()) {
+            if (!newIsExpense) {
+                // For INCOME etc.
+                log.debug("No existing spend record and new type is not EXPENSE for transactionId={} — no-op", transactionId);
+                return;
+            }
+
+            log.warn("Transaction {} had its type changed to EXPENSE outside the normal edit flow, with no " +
+                    "category available — spend not recorded. The UI disables type changes during edit for " +
+                    "exactly this reason; this path should only be reachable via a direct API call.", transactionId);
+            return;
+        }
+
+        SpendEvent existing = existingOpt.get();
+        Category category = existing.getCategory();
+        String oldMonth = existing.getMonth();
+        BigDecimal oldAmount = existing.getAmount();
+
+        if (!newIsExpense) {
+            // Same as above — the UI disables type changes during edit, so
+            // this reversal path should be unreachable through the normal
+            // app. Kept as defense-in-depth for a direct API call, not
+            // something the frontend can actually trigger.
+            log.info("Transaction {} had its type changed to INCOME outside the normal edit flow — ", transactionId);
+            spendSummaryRepository.subtractSpend(userId, category.name(), oldMonth, oldAmount);
+            spendEventRepository.deleteById(transactionId);
+            insightTouchPublisher.publish(userId);
+            return;
+        }
+
+        String newMonth = YearMonth.from(LocalDate.parse(newDate)).toString();
+        boolean unchanged = oldMonth.equals(newMonth) && oldAmount.compareTo(newAmount) == 0;
+
+        if (unchanged) {
+            log.debug("No effective spend change for transactionId={} — amount/date identical, skipping", transactionId);
+            return;
+        }
+
+        log.info("Updating spend for transactionId={} (edit, same category, amount or date changed)", transactionId);
+
+        spendSummaryRepository.subtractSpend(userId, category.name(), oldMonth, oldAmount);
+        spendSummaryRepository.upsertSpend(userId, category.name(), newMonth, newAmount);
+
+        spendEventRepository.deleteById(transactionId);
+        spendEventRepository.save(new SpendEvent(transactionId, userId, category, newMonth, newAmount));
+
+        insightTouchPublisher.publish(userId);
+
+        String currentMonth = YearMonth.now().toString();
+        if (newMonth.equals(currentMonth)) {
+            budgetGoalRepository.findByUserIdAndCategory(userId, category)
+                    .ifPresent(goal -> {
+                        TransactionEvent syntheticEvent = new TransactionEvent(
+                                transactionId, userId, category.name(), newAmount, newType, newDate);
+                        checkThresholdAndPublish(goal, newMonth, syntheticEvent, false);
+                    });
+        }
     }
 
     /**
