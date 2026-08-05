@@ -53,12 +53,12 @@ export function ConnectBankButton() {
         // and trust whatever true status comes back.
         const result = await dispatch(reactivatePlaid());
         if (reactivatePlaid.fulfilled.match(result)) {
-          dispatch(fetchTransactions(0));
+          dispatch(fetchTransactions({ page: 0 }));
         }
       } else {
         const result = await dispatch(exchangePublicToken(publicToken));
         if (exchangePublicToken.fulfilled.match(result)) {
-          dispatch(fetchTransactions(0));
+          dispatch(fetchTransactions({ page: 0 }));
         }
       }
     },

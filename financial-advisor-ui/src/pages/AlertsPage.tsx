@@ -4,12 +4,16 @@ import { clearActionError,clearSaveStatus, fetchAlerts, fetchPreferences, update
 import { AlertTypeIndicator } from '../components/AlertTypeIndicator';
 import { Toast } from '../components/Toast';
 
+function currentMonth(): string {
+  return new Date().toISOString().slice(0, 7);
+}
+
 export function AlertsPage() {
   const dispatch = useAppDispatch();
   const { items, preferences, status, actionError, preferencesSaveStatus } = useAppSelector(
     (state) => state.alerts
   );
-  const [monthFilter, setMonthFilter] = useState('');
+  const [monthFilter, setMonthFilter] = useState(currentMonth());
 
   useEffect(() => {
     dispatch(fetchAlerts(monthFilter || undefined));

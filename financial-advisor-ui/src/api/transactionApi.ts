@@ -2,9 +2,11 @@ import axiosClient from './axiosClient';
 import type { PagedResponse, TransactionRequest, TransactionResponse ,CsvImportResponse } from '../types';
 
 export const transactionApi = {
-  getTransactions: (page = 0, size = 20) =>
+  getTransactions: (page = 0, size = 20, startDate?: string, endDate?: string) =>
     axiosClient
-      .get<PagedResponse<TransactionResponse>>('/api/transactions', { params: { page, size } })
+      .get<PagedResponse<TransactionResponse>>('/api/transactions', {
+        params: { page, size, startDate, endDate },
+      })
       .then((r) => r.data),
 
   createTransaction: (request: TransactionRequest, idempotencyKey: string) =>
@@ -12,6 +14,11 @@ export const transactionApi = {
       .post<TransactionResponse>('/api/transactions', request, {
         headers: { 'Idempotency-Key': idempotencyKey },
       })
+      .then((r) => r.data),
+
+  updateTransaction: (id: string, request: TransactionRequest) =>
+    axiosClient
+      .put<TransactionResponse>(`/api/transactions/${id}`, request)
       .then((r) => r.data),
 
   deleteTransaction: (id: string) =>
