@@ -1,6 +1,7 @@
 package com.financialadvisor.transaction.service;
 
 import com.financialadvisor.transaction.client.BudgetServiceClient;
+import com.financialadvisor.transaction.exception.TransactionConflictException;
 import com.financialadvisor.transaction.exception.TransactionNotFoundException;
 import com.financialadvisor.transaction.messaging.CategorizationQueuePublisher;
 import com.financialadvisor.transaction.model.entity.Transaction;
@@ -14,6 +15,7 @@ import com.financialadvisor.transaction.repository.TransactionRepository;
 import com.financialadvisor.transaction.websocket.CategoryUpdateWebSocketHandler;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -101,60 +103,60 @@ public class TransactionService {
     // ─────────────────────────────────────────────────────────────────
 
     public Mono<PagedResponse<TransactionResponse>> getTransactions(UUID userId,
-                                                                     int page,
-                                                                     int size,
-                                                                     String type,
-                                                                     String category,
-                                                                     LocalDate startDate,
-                                                                     LocalDate endDate) {
+                                                                    int page,
+                                                                    int size,
+                                                                    String type,
+                                                                    String category,
+                                                                    LocalDate startDate,
+                                                                    LocalDate endDate) {
         PageRequest pageable = PageRequest.of(page, size,
-            Sort.by(Sort.Direction.DESC, "date"));
+                Sort.by(Sort.Direction.DESC, "date"));
 
         Flux<Transaction> transactions;
         Mono<Long> count;
 
         if (type != null) {
             transactions = transactionRepository
-                .findByUserIdAndType(userId, type.toUpperCase(), pageable);
-            count = transactionRepository.countByUserId(userId); // simplified
+                    .findByUserIdAndType(userId, type.toUpperCase(), pageable);
+            count = transactionRepository.countByUserIdAndType(userId, type.toUpperCase());
         } else if (category != null) {
             transactions = transactionRepository
-                .findByUserIdAndCategory(userId, category.toUpperCase(), pageable);
-            count = transactionRepository.countByUserId(userId);
+                    .findByUserIdAndCategory(userId, category.toUpperCase(), pageable);
+            count = transactionRepository.countByUserIdAndCategory(userId, category.toUpperCase());
         } else if (startDate != null && endDate != null) {
             transactions = transactionRepository
-                .findByUserIdAndDateBetween(userId, startDate, endDate, pageable);
-            count = transactionRepository.countByUserId(userId);
+                    .findByUserIdAndDateBetween(userId, startDate, endDate, pageable);
+            count = transactionRepository.countByUserIdAndDateBetween(userId, startDate, endDate);
         } else {
             transactions = transactionRepository.findByUserId(userId, pageable);
             count = transactionRepository.countByUserId(userId);
         }
 
         return Mono.zip(
-            transactions.map(this::toResponse).collectList(),
-            count
+                transactions.map(this::toResponse).collectList(),
+                count
         ).map(tuple -> {
             List<TransactionResponse> content = tuple.getT1();
             long total = tuple.getT2();
             int totalPages = (int) Math.ceil((double) total / size);
 
             return PagedResponse.<TransactionResponse>builder()
-                .content(content)
-                .page(page)
-                .size(size)
-                .totalElements(total)
-                .totalPages(totalPages)
-                .last(page >= totalPages - 1)
-                .build();
+                    .content(content)
+                    .page(page)
+                    .size(size)
+                    .totalElements(total)
+                    .totalPages(totalPages)
+                    .last(page >= totalPages - 1)
+                    .build();
         });
     }
 
     public Mono<TransactionResponse> getTransactionById(UUID id, UUID userId) {
         return transactionRepository.findByIdAndUserId(id, userId)
-            .map(this::toResponse)
-            .switchIfEmpty(Mono.error(
-                new TransactionNotFoundException("Transaction not found: " + id)
-            ));
+                .map(this::toResponse)
+                .switchIfEmpty(Mono.error(
+                        new TransactionNotFoundException("Transaction not found: " + id)
+                ));
     }
 
     // ─────────────────────────────────────────────────────────────────
@@ -163,46 +165,53 @@ public class TransactionService {
 
     @Transactional
     public Mono<TransactionResponse> updateTransaction(UUID id,
-                                                        UUID userId,
-                                                        TransactionRequest request) {
+                                                       UUID userId,
+                                                       TransactionRequest request) {
         return transactionRepository.findByIdAndUserId(id, userId)
-            .switchIfEmpty(Mono.error(
-                new TransactionNotFoundException("Transaction not found: " + id)
-            ))
-            .flatMap(existing -> {
-                existing.setDescription(request.getDescription());
-                existing.setAmount(request.getAmount());
-                existing.setType(request.getType().name());
-                existing.setDate(request.getDate());
-                existing.setNotes(request.getNotes());
+                .switchIfEmpty(Mono.error(
+                        new TransactionNotFoundException("Transaction not found: " + id)
+                ))
+                .flatMap(existing -> {
+                    boolean descriptionChanged = !existing.getDescription()
+                            .equals(request.getDescription());
 
-                // If description changed, re-trigger AI categorization
-                boolean descriptionChanged = !existing.getDescription()
-                    .equals(request.getDescription());
+                    if (descriptionChanged) {
+                        existing.setCategory(Category.PENDING.name());
+                        existing.setCategorizationStatus(CategorizationStatus.PENDING.name());
+                    }
 
-                if (descriptionChanged) {
-                    existing.setCategory(Category.PENDING.name());
-                    existing.setCategorizationStatus(CategorizationStatus.PENDING.name());
-                }
+                    existing.setDescription(request.getDescription());
+                    existing.setAmount(request.getAmount());
+                    existing.setType(request.getType().name());
+                    existing.setDate(request.getDate());
+                    existing.setNotes(request.getNotes());
 
-                return transactionRepository.save(existing)
-                    .flatMap(saved -> {
-                        if (descriptionChanged) {
-                            CategorizationEvent event = CategorizationEvent.builder()
-                                .transactionId(saved.getId())
-                                .userId(saved.getUserId())
-                                .description(saved.getDescription())
-                                .amount(saved.getAmount())
-                                .type(saved.getType())
-                                .date(saved.getDate())
-                                .build();
-                            return categorizationQueuePublisher.publish(event)
-                                .thenReturn(saved);
-                        }
-                        return Mono.just(saved);
-                    });
-            })
-            .map(this::toResponse);
+                    return transactionRepository.save(existing)
+                            .flatMap(saved -> {
+                                if (descriptionChanged) {
+                                    CategorizationEvent event = CategorizationEvent.builder()
+                                            .transactionId(saved.getId())
+                                            .userId(saved.getUserId())
+                                            .description(saved.getDescription())
+                                            .amount(saved.getAmount())
+                                            .type(saved.getType())
+                                            .date(saved.getDate())
+                                            .source(TransactionSource.MANUAL)
+                                            .build();
+                                    return categorizationQueuePublisher.publish(event).thenReturn(saved);
+                                } else {
+                                    // Description unchanged — no re-categorization, so budget-service
+                                    // would otherwise never learn amount/type/date changed at all.
+                                    return budgetServiceClient
+                                            .updateSpend(saved.getId(), saved.getUserId(), saved.getType(), saved.getDate(), saved.getAmount())
+                                            .thenReturn(saved);
+                                }
+                            });
+                })
+                .onErrorMap(OptimisticLockingFailureException.class,
+                        ex -> new TransactionConflictException(
+                                "This transaction was updated elsewhere (likely categorization completing) — refresh and try again."))
+                .map(this::toResponse);
     }
 
     // ─────────────────────────────────────────────────────────────────
@@ -216,6 +225,13 @@ public class TransactionService {
                         new TransactionNotFoundException("Transaction not found: " + id)
                 ))
                 .flatMap(transactionRepository::delete)
+                // delete() is also @Version-protected automatically — if
+                // categorization's write-back lands between this read and
+                // the delete, this throws instead of silently deleting a
+                // row that was just updated with data the caller never saw.
+                .onErrorMap(OptimisticLockingFailureException.class,
+                        ex -> new TransactionConflictException(
+                                "This transaction was updated elsewhere — refresh and try again."))
                 .doOnSuccess(v -> log.info("Transaction deleted: id={}, userId={}", id, userId));
     }
 
@@ -225,41 +241,41 @@ public class TransactionService {
 
     public Mono<CategorySummaryResponse> getMonthlySummary(UUID userId) {
         String currentMonth = YearMonth.now()
-            .format(DateTimeFormatter.ofPattern("yyyy-MM"));
+                .format(DateTimeFormatter.ofPattern("yyyy-MM"));
 
         return Mono.zip(
-            transactionRepository.getCategoryBreakdownCurrentMonth(userId).collectList(),
-            transactionRepository.getTotalExpensesCurrentMonth(userId),
-            transactionRepository.getTotalIncomeCurrentMonth(userId)
+                transactionRepository.getCategoryBreakdownCurrentMonth(userId).collectList(),
+                transactionRepository.getTotalExpensesCurrentMonth(userId),
+                transactionRepository.getTotalIncomeCurrentMonth(userId)
         ).map(tuple -> {
             var breakdown = tuple.getT1();
             BigDecimal totalExpenses = tuple.getT2();
             BigDecimal totalIncome   = tuple.getT3();
 
             List<CategorySummaryResponse.CategoryBreakdown> breakdownList = breakdown.stream()
-                .map(row -> {
-                    double percentage = totalExpenses.compareTo(BigDecimal.ZERO) > 0
-                        ? row.getAmount()
-                            .divide(totalExpenses, 4, RoundingMode.HALF_UP)
-                            .multiply(BigDecimal.valueOf(100))
-                            .doubleValue()
-                        : 0.0;
+                    .map(row -> {
+                        double percentage = totalExpenses.compareTo(BigDecimal.ZERO) > 0
+                                ? row.getAmount()
+                                .divide(totalExpenses, 4, RoundingMode.HALF_UP)
+                                .multiply(BigDecimal.valueOf(100))
+                                .doubleValue()
+                                : 0.0;
 
-                    return CategorySummaryResponse.CategoryBreakdown.builder()
-                        .category(row.getCategory())
-                        .amount(row.getAmount())
-                        .count(row.getCount())
-                        .percentage(Math.round(percentage * 10.0) / 10.0)
-                        .build();
-                })
-                .toList();
+                        return CategorySummaryResponse.CategoryBreakdown.builder()
+                                .category(row.getCategory())
+                                .amount(row.getAmount())
+                                .count(row.getCount())
+                                .percentage(Math.round(percentage * 10.0) / 10.0)
+                                .build();
+                    })
+                    .toList();
 
             return CategorySummaryResponse.builder()
-                .month(currentMonth)
-                .totalExpenses(totalExpenses)
-                .totalIncome(totalIncome)
-                .breakdown(breakdownList)
-                .build();
+                    .month(currentMonth)
+                    .totalExpenses(totalExpenses)
+                    .totalIncome(totalIncome)
+                    .breakdown(breakdownList)
+                    .build();
         });
     }
 
@@ -275,7 +291,7 @@ public class TransactionService {
      * Example:    "Chipotle",12.50,EXPENSE,2026-06-01,dining
      */
     public Mono<CsvImportResponse> importFromCsv(String csvContent, UUID userId) {
-        List<CsvImportResponse.SkippedRow> skipped = new CopyOnWriteArrayList<>(); // thread-safe — flatMap runs concurrently
+        List<CsvImportResponse.SkippedRow> skipped = new CopyOnWriteArrayList<>();
 
         return Flux.fromArray(csvContent.split("\n"))
                 .skip(1)
@@ -315,12 +331,12 @@ public class TransactionService {
         }
 
         return TransactionRequest.builder()
-            .description(columns[0].trim().replace("\"", ""))
-            .amount(new BigDecimal(columns[1].trim()))
-            .type(TransactionType.valueOf(columns[2].trim().toUpperCase()))
-            .date(LocalDate.parse(columns[3].trim()))
-            .notes(columns.length > 4 ? columns[4].trim() : null)
-            .build();
+                .description(columns[0].trim().replace("\"", ""))
+                .amount(new BigDecimal(columns[1].trim()))
+                .type(TransactionType.valueOf(columns[2].trim().toUpperCase()))
+                .date(LocalDate.parse(columns[3].trim()))
+                .notes(columns.length > 4 ? columns[4].trim() : null)
+                .build();
     }
 
     /**
@@ -328,25 +344,40 @@ public class TransactionService {
      * Called by TransactionController's internal endpoint,
      * which is invoked by categorization-service.
      * Also pushes WebSocket update to the user's browser.
+     *
+     * Fetch-then-save() rather than a raw @Modifying @Query — this is
+     * what actually gets Spring Data's automatic @Version-based
+     * optimistic locking, since that mechanism only wraps generated
+     * save()/delete() calls, not hand-written queries. Costs one extra
+     * round-trip versus a targeted UPDATE, which is negligible here
+     * given this write only ever follows a Claude call already
+     * measured at 20-25s in production — the round-trip is noise by
+     * comparison, and correctness-by-construction (impossible to
+     * forget the version check) is worth more than the saved
+     * millisecond given how infrequently and how late in the pipeline
+     * this runs.
      */
     @Transactional
     public Mono<Void> updateCategoryFromInternal(UUID transactionId,
                                                  UUID userId,
                                                  String category) {
-        return transactionRepository.updateCategory(transactionId, userId, category)
-                .doOnSuccess(rows -> {
-                    if (rows > 0) {
-                        log.info("Category updated: transactionId={}",
-                                transactionId);
-                        categoryUpdateWebSocketHandler.pushCategoryUpdate(userId.toString(),transactionId,category);
-                    } else {
-                        log.warn("Category update matched no rows: transactionId={}",
-                                transactionId);
-                    }
+        return transactionRepository.findByIdAndUserId(transactionId, userId)
+                .switchIfEmpty(Mono.defer(() -> {
+                    log.warn("Category update matched no rows: transactionId={}", transactionId);
+                    return Mono.empty();
+                }))
+                .flatMap(existing -> {
+                    existing.setCategory(category);
+                    existing.setCategorizationStatus(CategorizationStatus.COMPLETED.name());
+                    return transactionRepository.save(existing);
+                })
+                .doOnNext(saved -> {
+                    log.info("Category updated: transactionId={}", transactionId);
+                    categoryUpdateWebSocketHandler.pushCategoryUpdate(
+                            userId.toString(), transactionId, category);
                 })
                 .then();
     }
-
 
     /*Called by insight-service to fetch recent transactions for a user within this month.*/
     public Flux<InternalTransactionResponse> getTransactionsForUserBetween(
@@ -372,19 +403,18 @@ public class TransactionService {
 
     private TransactionResponse toResponse(Transaction t) {
         return TransactionResponse.builder()
-            .id(t.getId())
-            .description(t.getDescription())
-            .amount(t.getAmount())
-            .type(t.getType())
-            .category(t.getCategory())
-            .categorizationStatus(t.getCategorizationStatus())
-            .date(t.getDate())
-            .notes(t.getNotes())
-            .createdAt(t.getCreatedAt())
-            .updatedAt(t.getUpdatedAt())
-            .build();
+                .id(t.getId())
+                .description(t.getDescription())
+                .amount(t.getAmount())
+                .type(t.getType())
+                .category(t.getCategory())
+                .categorizationStatus(t.getCategorizationStatus())
+                .date(t.getDate())
+                .notes(t.getNotes())
+                .createdAt(t.getCreatedAt())
+                .updatedAt(t.getUpdatedAt())
+                .build();
     }
-
 
     public Mono<Void> deleteTransactionsBefore(UUID userId, LocalDate cutoff) {
         return transactionRepository.deleteAllByUserIdAndDateBefore(userId, cutoff)

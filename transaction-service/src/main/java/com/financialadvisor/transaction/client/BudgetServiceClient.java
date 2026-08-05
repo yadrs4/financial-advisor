@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -52,6 +53,27 @@ public class BudgetServiceClient {
                     log.error("Spend removal FAILED for transactionId={}: {}",
                             transactionId, error.getMessage());
                     return Mono.empty(); // swallow
+                });
+    }
+
+    public Mono<Void> updateSpend(UUID transactionId, UUID userId, String type, LocalDate date, BigDecimal amount) {
+        return webClient.put()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/api/budgets/internal/spend/{transactionId}")
+                        .queryParam("userId", userId)
+                        .queryParam("type", type)
+                        .queryParam("date", date)
+                        .queryParam("amount", amount)
+                        .build(transactionId))
+                .retrieve()
+                .toBodilessEntity()
+                .timeout(Duration.ofSeconds(3))
+                .doOnSuccess(response -> log.info(
+                        "Spend update ACK from budget-service: transactionId={}", transactionId))
+                .then()
+                .onErrorResume(error -> {
+                    log.error("Spend update FAILED for transactionId={}: {}", transactionId, error.getMessage());
+                    return Mono.empty(); // swallow — same resilience posture as removeSpend
                 });
     }
 
