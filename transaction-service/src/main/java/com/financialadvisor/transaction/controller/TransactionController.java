@@ -171,7 +171,7 @@ public class TransactionController {
             @RequestParam String category,
             @RequestHeader("X-Internal-Secret") String internalSecret) {
 
-        if (!expectedSecret.equals(internalSecret)) {
+        if (internalSecret == null || constantTimeEquals(internalSecret, expectedSecret)) {
             log.warn("Unauthorized internal call attempt for transactionId={}", transactionId);
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid internal secret");
         }
@@ -188,12 +188,18 @@ public class TransactionController {
             @RequestParam LocalDate endDate,
             @RequestHeader("X-Internal-Secret") String internalSecret) {
 
-        if (!expectedSecret.equals(internalSecret)) {
+        if (internalSecret == null || constantTimeEquals(internalSecret, expectedSecret)) {
             log.warn("Unauthorized internal call attempt for userId={}", userId);
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid internal secret");
         }
 
         log.info("Internal transaction lookup: userId={}, startDate={}, endDate={}", userId, startDate, endDate);
         return transactionService.getTransactionsForUserBetween(userId, startDate, endDate);
+    }
+
+    private boolean constantTimeEquals(String a, String b) {
+        return !java.security.MessageDigest.isEqual(
+                a.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                b.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 }

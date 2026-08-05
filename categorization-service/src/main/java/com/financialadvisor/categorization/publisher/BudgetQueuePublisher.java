@@ -61,7 +61,18 @@ public class BudgetQueuePublisher {
                     .queueUrl(queueUrl)
                     .messageBody(body)
                     .messageGroupId(message.getUserId() + "-" + category.name())
-                    .messageDeduplicationId(message.getTransactionId().toString())
+                    /* MessageDeduplicationId must be unique per publish, not per
+                   transaction — SQS tracks this value for at least 5 minutes
+                   regardless of whether the earlier message was already
+                   received and deleted. Reusing transactionId here means a
+                   re-categorization published within 5 minutes of the original
+                   (e.g. editing a transaction's description shortly after
+                   creating it) is silently swallowed: SendMessage succeeds,
+                   budget-service never receives anything. A random UUID per
+                   call treats every genuine publish attempt as genuinely new;
+                   MessageGroupId still governs ordering, so budget events for
+                   the same user+category still process strictly in sequence. */
+                    .messageDeduplicationId(java.util.UUID.randomUUID().toString())
                     .build());
 
             log.info("Published to budget-events-queue: userId={} , transactionId={}",

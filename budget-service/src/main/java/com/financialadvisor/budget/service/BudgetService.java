@@ -98,16 +98,14 @@ public class BudgetService {
     }
 
     public BudgetGoalResponse getById(String userId, UUID goalId) {
-        return budgetGoalRepository.findById(goalId)
-                .filter(g -> g.getUserId().equals(userId))
+        return budgetGoalRepository.findByIdAndUserId(goalId, userId)
                 .map(this::toResponse)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "Budget goal not found: " + goalId));
     }
 
     public BudgetGoalResponse update(String userId, UUID goalId, BudgetGoalRequest request) {
-        BudgetGoal goal = budgetGoalRepository.findById(goalId)
-                .filter(g -> g.getUserId().equals(userId))
+        BudgetGoal goal = budgetGoalRepository.findByIdAndUserId(goalId, userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "Budget goal not found: " + goalId));
 
@@ -115,17 +113,14 @@ public class BudgetService {
         goal.setWarningThreshold(request.getWarningThreshold());
 
         BudgetGoal saved = budgetGoalRepository.save(goal);
-
         insightTouchPublisher.publish(userId);
-
         checkExistingSpendAgainstGoal(saved);
 
         return toResponse(saved);
     }
 
     public void delete(String userId, UUID goalId) {
-        BudgetGoal goal = budgetGoalRepository.findById(goalId)
-                .filter(g -> g.getUserId().equals(userId))
+        BudgetGoal goal = budgetGoalRepository.findByIdAndUserId(goalId, userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "Budget goal not found: " + goalId));
 
@@ -215,6 +210,19 @@ public class BudgetService {
 
         log.info("Bulk-purged spend data for userId={}: {} spend_summary rows, {} spend_events rows removed",
                 userId, deletedSummaryRows, deletedEvents);
+    }
+
+    /**
+     * Called by the internal /internal/spend/{transactionId} PUT endpoint —
+     * an edit where the description didn't change, so no re-categorization
+     * fires and nothing else would ever notify budget-service that the
+     * amount, date, or type changed. Thin delegate, same pattern as
+     * checkExistingSpendAgainstGoal above — the actual logic lives in
+     * BudgetCheckService since it shares the delta-update mechanics with
+     * check()'s own handleUpdate path.
+     */
+    public void updateSpendForEdit(UUID transactionId, String userId, String type, String date, BigDecimal amount) {
+        budgetCheckService.updateSpendForEdit(transactionId, userId, type, date, amount);
     }
 
 

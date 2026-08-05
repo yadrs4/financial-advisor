@@ -3,7 +3,6 @@ package com.financialadvisor.transaction.repository;
 import com.financialadvisor.transaction.model.entity.Transaction;
 import com.financialadvisor.transaction.model.enums.CategorizationStatus;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.r2dbc.repository.Modifying;
 import org.springframework.data.r2dbc.repository.Query;
 import org.springframework.data.repository.reactive.ReactiveCrudRepository;
 import org.springframework.stereotype.Repository;
@@ -68,7 +67,7 @@ public interface TransactionRepository extends ReactiveCrudRepository<Transactio
         LIMIT :#{#pageable.pageSize} OFFSET :#{#pageable.offset}
         """)
     Flux<Transaction> findByUserIdAndDateBetween(
-        UUID userId, LocalDate startDate, LocalDate endDate, Pageable pageable);
+            UUID userId, LocalDate startDate, LocalDate endDate, Pageable pageable);
 
     /**
      * Category breakdown for current month — used by Dashboard chart.
@@ -111,34 +110,40 @@ public interface TransactionRepository extends ReactiveCrudRepository<Transactio
         """)
     Mono<BigDecimal> getTotalIncomeCurrentMonth(UUID userId);
 
-    /**
-     * Update category and status after AI categorization completes.
-     * Called by categorization-service and
-     * also exposed here for WebSocket update confirmation.
-     */
-    @Modifying
-    @Query("""
-        UPDATE transactions
-        SET    category              = :category,
-               categorization_status = 'COMPLETED',
-               updated_at            = NOW()
-        WHERE  id = :transactionId
-          AND  user_id = :userId
-        """)
-    Mono<Integer> updateCategory(UUID transactionId, UUID userId, String category);
-
     /*Called by insight-service internally*/
     @Query("SELECT * FROM transactions WHERE user_id = :userId AND date >= :sinceDate AND type='EXPENSE' ORDER BY date DESC")
     Flux<Transaction> findByUserIdSince(UUID userId, LocalDate sinceDate);
 
     /**
      * Find single transaction owned by user — prevents cross-user access.
+     * Also the entry point for category updates now: callers fetch via
+     * this method, mutate the entity, and call save() to get automatic
+     * @Version-based optimistic locking — see
+     * TransactionService.updateCategoryFromInternal.
      */
     @Query("""
         SELECT * FROM transactions
         WHERE id = :id AND user_id = :userId
         """)
     Mono<Transaction> findByIdAndUserId(UUID id, UUID userId);
+
+    /**
+     * Filtered counts — pagination correctness depends on each filter
+     * branch in getTransactions using the SAME predicate for both content
+     * and count.
+     */
+    @Query("SELECT COUNT(*) FROM transactions WHERE user_id = :userId AND type = :type")
+    Mono<Long> countByUserIdAndType(UUID userId, String type);
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE user_id = :userId AND category = :category")
+    Mono<Long> countByUserIdAndCategory(UUID userId, String category);
+
+    @Query("""
+    SELECT COUNT(*) FROM transactions
+    WHERE user_id = :userId
+      AND date BETWEEN :startDate AND :endDate
+    """)
+    Mono<Long> countByUserIdAndDateBetween(UUID userId, LocalDate startDate, LocalDate endDate);
 
     /**
      * Interface projection for category breakdown query result.

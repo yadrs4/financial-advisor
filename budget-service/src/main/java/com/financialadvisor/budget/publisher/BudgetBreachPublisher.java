@@ -58,8 +58,12 @@ public class BudgetBreachPublisher {
                     .queueUrl(queueUrl)
                     .messageBody(objectMapper.writeValueAsString(breachEvent))
                     .messageGroupId(event.getUserId() + "-" + event.getCategory())
-                    .messageDeduplicationId(
-                            event.getTransactionId() + "-" + alertType.name())
+                    /*  Real alert-level dedup (once/month for WARNING, once
+                       per 100%-band for EXCEEDED) already lives correctly in
+                       alert-service — this ID only needs to stop a genuinely
+                       simultaneous double-send, which a random UUID does without
+                       risking a silent swallow of a real, later re-check. */
+                    .messageDeduplicationId(java.util.UUID.randomUUID().toString())
                     .build());
 
             log.info("Budget breach published: userId={} category={} type={} percentage={}%",

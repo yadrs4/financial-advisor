@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import java.math.BigDecimal;
 
 import java.util.List;
 import java.util.UUID;
@@ -84,7 +85,7 @@ public class BudgetController {
             @PathVariable UUID transactionId,
             @RequestHeader("X-Internal-Secret") String internalSecret) {
 
-        if (!expectedSecret.equals(internalSecret)) {
+        if (internalSecret == null || constantTimeEquals(internalSecret, expectedSecret)) {
             log.warn("Unauthorized internal call for transactionId={}", transactionId);
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid internal secret");
         }
@@ -94,12 +95,31 @@ public class BudgetController {
         return ResponseEntity.noContent().build();
     }
 
+    @PutMapping("/internal/spend/{transactionId}")
+    public ResponseEntity<Void> updateSpend(
+            @PathVariable UUID transactionId,
+            @RequestParam String userId,
+            @RequestParam String type,
+            @RequestParam String date,
+            @RequestParam BigDecimal amount,
+            @RequestHeader("X-Internal-Secret") String internalSecret) {
+
+        if (internalSecret == null || constantTimeEquals(internalSecret, expectedSecret)) {
+            log.warn("Unauthorized internal call for /internal/spend transactionId={}", transactionId);
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid internal secret");
+        }
+
+        log.info("Internal spend update: transactionId={}", transactionId);
+        budgetService.updateSpendForEdit(transactionId, userId, type, date, amount);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/internal/lookup")
     public ResponseEntity<List<BudgetProgressResponse>> getProgressInternal(
             @RequestParam String userId,
             @RequestHeader("X-Internal-Secret") String internalSecret) {
 
-        if (!expectedSecret.equals(internalSecret)) {
+        if (internalSecret == null || constantTimeEquals(internalSecret, expectedSecret)) {
             log.warn("Unauthorized internal call for userId={}", userId);
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid internal secret");
         }
@@ -113,14 +133,13 @@ public class BudgetController {
             @RequestBody BulkReversalRequest request,
             @RequestHeader("X-Internal-Secret") String internalSecret) {
 
-        if (!expectedSecret.equals(internalSecret)) {
+        if (internalSecret == null || constantTimeEquals(internalSecret, expectedSecret)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid internal secret");
         }
 
         budgetService.bulkPurgeSpendData(request.getUserId(), request.getCutoff());
         return ResponseEntity.noContent().build();
     }
-
 
     /**
      * Internal — called manually or by ops tooling after DLQ replay or
@@ -135,7 +154,7 @@ public class BudgetController {
             @RequestParam String month,
             @RequestHeader("X-Internal-Secret") String internalSecret) {
 
-        if (!expectedSecret.equals(internalSecret)) {
+        if (internalSecret == null || constantTimeEquals(internalSecret, expectedSecret)) {
             log.warn("Unauthorized reconcile attempt: userId={} month={}", userId, month);
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid internal secret");
         }
@@ -143,5 +162,11 @@ public class BudgetController {
         log.info("Reconcile requested: userId={} month={}", userId, month);
         budgetService.reconcileSpendSummary(userId, month);
         return ResponseEntity.noContent().build();
+    }
+
+    private boolean constantTimeEquals(String a, String b) {
+        return !java.security.MessageDigest.isEqual(
+                a.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                b.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 }

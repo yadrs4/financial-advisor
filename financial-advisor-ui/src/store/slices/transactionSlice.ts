@@ -29,7 +29,8 @@ const initialState: TransactionState = {
 
 export const fetchTransactions = createAsyncThunk(
   'transactions/fetch',
-  async (page: number = 0) => transactionApi.getTransactions(page)
+  async (params: { page?: number; startDate?: string; endDate?: string } = {}) =>
+    transactionApi.getTransactions(params.page ?? 0, undefined, params.startDate, params.endDate)
 );
 
 export const createTransaction = createAsyncThunk(
@@ -40,6 +41,21 @@ export const createTransaction = createAsyncThunk(
   ) => {
     try {
       return await transactionApi.createTransaction(request, idempotencyKey);
+    } catch (err) {
+      if (axios.isAxiosError(err) && err.response?.data) return rejectWithValue(err.response.data);
+      throw err;
+    }
+  }
+);
+
+export const updateTransaction = createAsyncThunk(
+  'transactions/update',
+  async (
+    { id, request }: { id: string; request: TransactionRequest },
+    { rejectWithValue }
+  ) => {
+    try {
+      return await transactionApi.updateTransaction(id, request);
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.data) return rejectWithValue(err.response.data);
       throw err;
@@ -104,7 +120,6 @@ const transactionSlice = createSlice({
         state.status = 'failed';
       })
       .addCase(createTransaction.fulfilled, (state, action) => {
-
         const alreadyExists = state.items.some((t) => t.id === action.payload.id);
         if (!alreadyExists) {
           state.items.unshift(action.payload);
@@ -113,6 +128,16 @@ const transactionSlice = createSlice({
       })
       .addCase(createTransaction.rejected, (state, action) => {
         state.actionError = extractErrorDetail(action.payload, 'Failed to add transaction.');
+      })
+      .addCase(updateTransaction.fulfilled, (state, action) => {
+        const index = state.items.findIndex((t) => t.id === action.payload.id);
+        if (index !== -1) {
+          state.items[index] = action.payload;
+        }
+        state.actionError = null;
+      })
+      .addCase(updateTransaction.rejected, (state, action) => {
+        state.actionError = extractErrorDetail(action.payload, 'Failed to update transaction.');
       })
       .addCase(deleteTransaction.fulfilled, (state, action) => {
         state.items = state.items.filter((t) => t.id !== action.payload);

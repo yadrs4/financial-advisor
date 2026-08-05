@@ -49,30 +49,42 @@ public class CategorizationQueuePublisher {
      */
     public Mono<Void> publish(CategorizationEvent event) {
         return Mono.fromCallable(() -> serializeEvent(event))
-            .flatMap(messageBody ->
-                Mono.fromFuture(
-                    sqsAsyncClient.sendMessage(
-                        SendMessageRequest.builder()
-                            .queueUrl(queueUrl)
-                            .messageBody(messageBody)
-                            /* MessageGroupId required for FIFO queues */
-                            .messageGroupId(event.getTransactionId().toString())
-                            /* MessageDeduplicationId prevents duplicate processing */
-                            .messageDeduplicationId(event.getTransactionId().toString())
-                            .build()
-                    )
+                .flatMap(messageBody ->
+                        Mono.fromFuture(
+                                sqsAsyncClient.sendMessage(
+                                        SendMessageRequest.builder()
+                                                .queueUrl(queueUrl)
+                                                .messageBody(messageBody)
+                                                /* MessageGroupId: transactionId — this is
+                                                   what governs ORDERING within FIFO, and every
+                                                   categorization attempt for the same transaction
+                                                   should process one at a time. */
+                                                .messageGroupId(event.getTransactionId().toString())
+                                                /* MessageDeduplicationId must be unique per
+                                                   publish, not per transaction — SQS tracks this
+                                                   value indefinitely (not just while the message
+                                                   is in-flight), so reusing transactionId here
+                                                   means a re-categorization request published
+                                                   within 5 minutes of the ORIGINAL creation event
+                                                   is silently swallowed: SendMessage succeeds,
+                                                   nothing is ever delivered. A random UUID per
+                                                   call means every genuine publish attempt is
+                                                   treated as genuinely new. */
+                                                .messageDeduplicationId(java.util.UUID.randomUUID().toString())
+                                                .build()
+                                )
+                        )
                 )
-            )
-            .doOnSuccess(result ->
-                log.info("Published to categorization-queue: transactionId={}, userId={} ",
-                    event.getTransactionId(), event.getUserId())
-            )
-            .doOnError(error ->
-                log.error("Failed to publish to categorization-queue: transactionId={}, error={}",
-                    event.getTransactionId(), error.getMessage())
-            )
-            .then()
-            .subscribeOn(Schedulers.boundedElastic());
+                .doOnSuccess(result ->
+                        log.info("Published to categorization-queue: transactionId={}, userId={} ",
+                                event.getTransactionId(), event.getUserId())
+                )
+                .doOnError(error ->
+                        log.error("Failed to publish to categorization-queue: transactionId={}, error={}",
+                                event.getTransactionId(), error.getMessage())
+                )
+                .then()
+                .subscribeOn(Schedulers.boundedElastic());
     }
 
     private String serializeEvent(CategorizationEvent event) {

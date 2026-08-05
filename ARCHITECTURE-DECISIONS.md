@@ -436,9 +436,8 @@ once, never click Reconnect again. A separate "start fresh" button would
 only reintroduce the duplicate-data problem this redesign exists to
 prevent, for no capability Pause doesn't already cover.
 
-
-
 ---
+
 ## 13. Use of `CompletableFuture`
 
 `CompletableFuture` appears in exactly one deliberate place:
@@ -468,6 +467,19 @@ already accommodates that without restructuring, whereas introducing a
 blocking call into a `Mono.zip` pipeline later would require the same
 kind of wrapping this project already had to do for Plaid's SDK.
 
+
+**A second, later example — categorization-service's write-back loop.**
+After a batch Claude call returns, each transaction's write-back
+(`updateCategory` HTTP call + budget-queue publish) is fully independent
+of every other transaction's — no shared row, no ordering requirement.
+Fanned out via the same `CompletableFuture.allOf` pattern as
+insight-service's fan-out, on a small bounded executor. The one thing requiring care: `succeeded` (the set
+tracking which transactions completed, used to decide which SQS
+messages to delete) is written from multiple threads concurrently —
+`ConcurrentHashMap.newKeySet()` instead of a plain `HashSet`, so
+correctness doesn't depend on remembering to synchronize a shared
+collection by hand.
+
 **Where `CompletableFuture` was deliberately *not* used:** the blocking
 `plaid-java` SDK client is wrapped with `Mono.fromCallable(...)
 .subscribeOn(Schedulers.boundedElastic())`, not
@@ -479,7 +491,98 @@ an unnecessary conversion step.
 
 ---
 
-## 14. SNS message attribute type `String.Array` for multi-channel fan-out
+## 14. Optimistic locking on `transactions` — fetch-then-save() over a manually-versioned raw query
+
+**The problem:** `transaction-service` has two independent write paths
+that can target the same row — a user editing a transaction, and
+categorization's write-back completing after AI processing. Without
+protection, whichever write lands second silently overwrites the
+first, with no error and no trace.
+
+**Two ways to get version-checked writes, not equally good.** A raw
+`@Modifying @Query` UPDATE can be made version-safe by manually adding
+`version = version + 1` to the SQL and checking affected-row-count —
+but Spring Data's automatic `@Version` handling only wraps *generated*
+`save()`/`delete()` calls, never custom queries, so this only works if
+someone remembers to add it, on every write path, forever. The
+alternative — restructure the write as fetch-then-`save()` — costs one
+extra round-trip (a `SELECT` before the `UPDATE`) but gets the version
+check automatically, with no way to forget it.
+
+**Chose fetch-then-save(), ranked by how much each reason actually
+mattered:**
+1. **The manual approach fails silently.** A raw query that forgets the
+   version bump doesn't throw or log — it just quietly reopens the race,
+   discovered only when someone reports a wrong value later.
+   Correctness-by-construction matters most where the violation would
+   otherwise be invisible.
+2. **One conflict mechanism, not two.** A manually-versioned raw query
+   bypasses `OptimisticLockingFailureException` entirely, needing its
+   own affected-row check and error translation — duplicating what
+   `save()` already provides.
+3. **The extra round-trip is free here, but narrowly so.** This write
+   only follows a Claude call already measured at 20-25s — milliseconds
+   are noise, not a general excuse to ignore performance. At real write
+   volume with no dominating upstream latency, this would flip back
+   toward the manual approach.
+
+**A real scope boundary, not an oversight:** `@Version` protects two
+writes racing *during* the same read-modify-write window — not a user
+acting on data their own UI hasn't refreshed (two tabs, one editing a
+row the other changed moments earlier, non-concurrently). That case
+stays unaddressed here; the actual defense against the *common* trigger
+is at the UI layer — disabling edit/delete
+while `PENDING`, closing the race at its source rather than only
+reconciling it after.
+
+---
+
+## 15. `alert-service` consumer concurrency — parallel across groups, serial within them
+
+**The problem:** `BudgetBreachConsumer` processed a received batch of up
+to 10 messages sequentially — correct, but slower than necessary, since
+messages for different `userId+category` pairs are unrelated. Naively
+parallelizing the whole batch would reintroduce a real race:
+`AlertService.process()` is check-then-act (read the last alert, decide
+whether to supersede, check for an active alert, conditionally save) —
+`@Transactional` under Postgres's default `READ_COMMITTED` doesn't stop
+two concurrent calls for the same `userId+category+month` from both
+reading "no active alert" before either commits, producing two live
+alerts where there should be one.
+
+**The fix:** group the batch by `MessageGroupId` (`userId-category`,
+matching `BudgetBreachPublisher`'s own grouping), process different
+groups concurrently via `CompletableFuture`, but messages *within* a
+group strictly sequentially — each `process()` call fully commits
+before the next in that group starts. Requires
+`.messageSystemAttributeNames(MESSAGE_GROUP_ID)` explicitly, since SQS
+doesn't return system attributes by default; omitting it would collapse
+every message into one `"unknown-group"` bucket.
+
+
+**Why this over optimistic locking, given both would
+work:** the same check-then-act shape exists in transaction-service
+(§ See part 14), where `@Version` was the right call because the
+two writers there — a browser edit and categorization's async
+write-back — share no ordering mechanism at all. Here, every writer funnels through
+`BudgetBreachPublisher` with the same `messageGroupId`, so SQS already
+guarantees correct delivery order for free — serializing within the
+group preserves that guarantee rather than adding a lock to protect
+against a race the ordering has already ruled out. Holds only as long
+as every writer goes through this queue; a future path touching `Alert`
+outside it would need its own locking.
+
+**Confirmed beyond one instance, not assumed:** per AWS's own docs,
+*"Amazon SQS FIFO queues don't serve messages from the same message
+group to more than one consumer at a time."* SQS enforces this across
+every consumer instance — even multiple `alert-service` tasks would
+never receive a second message from the same group while the first is
+in flight. The sequential loop and SQS's own guarantee are independent,
+reinforcing layers, not one covering for the other.
+
+---
+
+## 16. SNS message attribute type `String.Array` for multi-channel fan-out
 
 **Why `String.Array` and not a plain `String` attribute:**
 A plain `String` SNS message attribute supports exact-match filtering only —
@@ -498,7 +601,7 @@ with `{"notificationTypes": ["PUSH"]}` as its filter policy.
 
 ---
 
-## 15. Gateway-centralized authentication & authorization, not per-service checks
+## 17. Gateway-centralized authentication & authorization, not per-service checks
 
 Covered in `ARCHITECTURE.md` Section 3;
 restated here as a general architectural principle: any cross-cutting
@@ -540,7 +643,7 @@ review and extend correctly than several implicit, partial ones.
 
 ---
 
-## 16. `httpOnly` Cookie Authentication over `localStorage` + Bearer Header
+## 18. `httpOnly` Cookie Authentication over `localStorage` + Bearer Header
 
 The option to store JWT in `localStorage` and attach it
 manually as an `Authorization: Bearer` header on every request is simple,
@@ -576,7 +679,7 @@ is in `SESSION-AUTHENTICATION.md`.
 
 ---
 
-## 17. Raw AWS SDK v2 + manual `@Scheduled` polling, not Spring Cloud AWS
+## 19. Raw AWS SDK v2 + manual `@Scheduled` polling, not Spring Cloud AWS
 
 Every SQS consumer in this system (`categorization-service`,
 `budget-service`, `alert-service`, `insight-service`'s
@@ -604,7 +707,7 @@ what made the investigation possible at all.
 
 ---
 
-## 18. ECS Fargate over EC2 + Docker Compose for Container Orchestration
+## 20. ECS Fargate over EC2 + Docker Compose for Container Orchestration
 
 **Status:** Accepted (superseded an earlier EC2-based deployment)
 

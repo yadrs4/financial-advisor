@@ -92,4 +92,10 @@ public class GlobalExceptionHandler {
         problem.setProperty("timestamp", Instant.now());
         return problem;
     }
+
+    @ExceptionHandler(TransactionConflictException.class)
+    public Mono<ProblemDetail> handleTransactionConflict(TransactionConflictException ex) {
+        return Mono.just(buildProblem(
+                HttpStatus.CONFLICT, ex.getMessage(), "/errors/transaction-conflict", "Transaction Conflict"));
+    }
 }
