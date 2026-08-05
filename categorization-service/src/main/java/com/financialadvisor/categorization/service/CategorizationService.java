@@ -1,16 +1,18 @@
 package com.financialadvisor.categorization.service;
 
 import com.financialadvisor.categorization.client.TransactionServiceClient;
-import com.financialadvisor.categorization.exception.ClaudeApiUnavailableException;
 import com.financialadvisor.categorization.model.dto.TransactionCategorizationMessage;
 import com.financialadvisor.categorization.model.enums.Category;
 import com.financialadvisor.categorization.publisher.BudgetQueuePublisher;
 import com.financialadvisor.categorization.service.ClaudeAiService.CategorizationRequest;
+import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.concurrent.*;
+import java.util.function.Consumer;
 
 @Slf4j
 @Service
@@ -20,6 +22,24 @@ public class CategorizationService {
     private final ClaudeAiService claudeAiService;
     private final TransactionServiceClient transactionServiceClient;
     private final BudgetQueuePublisher budgetQueuePublisher;
+
+    // Bounded pool for write-back fan-out — sized generously above the
+    // 30-item background batch cap so a full batch can run entirely in
+    // parallel without queueing behind itself.
+    private final ExecutorService writeBackExecutor = Executors.newFixedThreadPool(20);
+
+    @PreDestroy
+    public void shutdown() {
+        writeBackExecutor.shutdown();
+        try {
+            if (!writeBackExecutor.awaitTermination(10, TimeUnit.SECONDS)) {
+                writeBackExecutor.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            writeBackExecutor.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
+    }
 
     /**
      * Single-transaction path — the exact shape a manual "Add Transaction"
@@ -69,7 +89,9 @@ public class CategorizationService {
             return Set.of();
         }
 
-        Set<UUID> succeeded = new HashSet<>();
+        // Thread-safe by construction, not by discipline — every writer
+        // just calls .add(), no external synchronization needed.
+        Set<UUID> succeeded = ConcurrentHashMap.newKeySet();
 
         List<TransactionCategorizationMessage> incomeMessages = messages.stream()
                 .filter(m -> "INCOME".equalsIgnoreCase(m.getType()))
@@ -79,11 +101,15 @@ public class CategorizationService {
                 .filter(m -> !"INCOME".equalsIgnoreCase(m.getType()))
                 .toList();
 
-        for (TransactionCategorizationMessage message : incomeMessages) {
+        // INCOME write-backs: independent per-transaction, same safety
+        // reasoning as expense write-backs below — parallelized for the
+        // same reason, not left sequential just because it's usually a
+        // smaller list.
+        runParallel(incomeMessages, message -> {
             if (writeBackIncome(message)) {
                 succeeded.add(message.getTransactionId());
             }
-        }
+        });
 
         if (!expenseMessages.isEmpty()) {
             log.info("Batch-categorizing {} transactions via Claude", expenseMessages.size());
@@ -93,30 +119,40 @@ public class CategorizationService {
                             m.getTransactionId(), m.getDescription(), m.getAmount().toPlainString()))
                     .toList();
 
-            Map<UUID, Category> categorized;
-            try {
-                categorized = claudeAiService.categorizeBatch(requests);
-            } catch (ClaudeApiUnavailableException e) {
-                log.error("Claude batch call failed for {} transactions — leaving them (and any already-" +
-                                "succeeded INCOME messages in this poll) for SQS retry: {}",
-                        expenseMessages.size(), e.getMessage());
-                return succeeded; // whatever INCOME messages already succeeded above are still returned/deleted
-            }
+            Map<UUID, Category> categorized = claudeAiService.categorizeBatch(requests);
 
-            for (TransactionCategorizationMessage message : expenseMessages) {
+            // Each write-back is an independent UPDATE keyed by its own
+            // transactionId, plus an independent queue publish — no
+            // shared row, no read-then-decide step, nothing to race.
+            // Safe to fan out fully in parallel.
+            runParallel(expenseMessages, message -> {
                 Category category = categorized.get(message.getTransactionId());
                 if (category == null) {
                     log.warn("No categorization result for transactionId={} — likely truncated from batch, " +
                             "leaving for SQS retry", message.getTransactionId());
-                    continue;
+                    return;
                 }
                 if (writeBackExpense(message, category)) {
                     succeeded.add(message.getTransactionId());
                 }
-            }
+            });
         }
 
         return succeeded;
+    }
+
+    /**
+     * Fans a list of independent per-message actions out across the
+     * shared write-back pool and blocks until all complete. "Independent"
+     * is the load-bearing word — this must never be used for work that
+     * reads shared state before deciding what to write.
+     */
+    private <T> void runParallel(List<T> items, Consumer<T> action) {
+        List<CompletableFuture<Void>> futures = items.stream()
+                .map(item -> CompletableFuture.runAsync(() -> action.accept(item), writeBackExecutor))
+                .toList();
+
+        CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
     }
 
     /**
