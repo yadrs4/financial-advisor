@@ -94,8 +94,8 @@ Some of the important design decisions, each with its real tradeoffs and alterna
 2. R2DBC vs. JPA — follows directly from the WebFlux/MVC split  [§2](./ARCHITECTURE-DECISIONS.md#2-r2dbc-vs-jpa--follows-directly-from-the-webfluxmvc-split)
 3. SQS vs. Internal HTTP API Calls — a consistent rule, not case-by-case guessing  [§3](./ARCHITECTURE-DECISIONS.md#3-sqs-vs-internal-http-api-calls--a-consistent-rule-not-case-by-case-guessing)
 4. SNS vs. plain SQS — for `alert-service`'s downstream delivery specifically  [§4](./ARCHITECTURE-DECISIONS.md#4-sns-vs-plain-sqs--for-alert-services-downstream-delivery-specifically)
-5. Database-per-service, enforced even when it's inconvenient  [§5](./ARCHITECTURE-DECISIONS.md#5-database-per-service-enforced-even-when-its-inconvenient)
-6. `spend_summary` and `spend_events` — Pre-Aggregated Local State over Cross-Database Queries and HTTP Calls  [§6](./ARCHITECTURE-DECISIONS.md#6-spend_summary-and-spend_events--pre-aggregated-local-state-over-cross-database-queries-and-http-calls)
+5. Service-owned tables, enforced even when it's inconvenient  [§5](./ARCHITECTURE-DECISIONS.md#5-service-owned-tables-enforced-even-when-its-inconvenient)
+6. `spend_summary` and `spend_events` — Pre-Aggregated Local State over Cross-Service Queries and HTTP Calls  [§6](./ARCHITECTURE-DECISIONS.md#6-spend_summary-and-spend_events--pre-aggregated-local-state-over-cross-service-queries-and-http-calls)
 7. DLQ Strategy and Recovery Design — Tailored Per Queue, Not Uniform  [§7](./ARCHITECTURE-DECISIONS.md#7-dlq-strategy-and-recovery-design--tailored-per-queue-not-uniform)
 8. Idempotency — closing the gap at the front door, not just inside the pipeline  [§8](./ARCHITECTURE-DECISIONS.md#8-idempotency--closing-the-gap-at-the-front-door-not-just-inside-the-pipeline)
 9. Source-Aware Batching in `categorization-service`  [§9](./ARCHITECTURE-DECISIONS.md#9-source-aware-batching-in-categorization-service)
@@ -127,11 +127,11 @@ suppression; it was introducing `spend_events` as an idempotency ledger keyed
 by `transactionId`, so a redelivered message is a no-op rather than a
 double-count. A side effect of the fix: `spend_events` also made exact spend
 reversal on transaction delete possible without any cross-service query.
-→ [`ARCHITECTURE-DECISIONS.md` §6](./ARCHITECTURE-DECISIONS.md#6-spend_summary-and-spend_events--pre-aggregated-local-state-over-cross-database-queries-and-http-calls)
+→ [`ARCHITECTURE-DECISIONS.md` §6](./ARCHITECTURE-DECISIONS.md#6-spend_summary-and-spend_events--pre-aggregated-local-state-over-cross-service-queries-and-http-calls)
 
 
 
-- **A batch response cut short by its own token budget.** Claude's response can be truncated by `max_tokens`,
+- **Truncated batch responses, fixed at the root by `idx` correlation.** Claude's response can be truncated by `max_tokens`,
   and `categorization-service`'s production logs confirmed exactly that on real 9- and 10-item batches — the original formula budgeted roughly
   half the actual per-entry cost. Two fixes addressed two different problems: capping background batches at 30 closed a
   structural gap since an unbounded batch makes `max_tokens` impossible to size with real confidence, and a truncated
@@ -139,7 +139,7 @@ reversal on transaction delete possible without any cross-service query.
   the Claude correlation key from each transaction's UUID to a per-batch integer (`idx`) — UUIDs tokenize into many small pieces,
   an index costs almost nothing, and re-measuring in production afterward confirmed real per-entry
   cost dropped from ~40 tokens to a consistent ~15, cutting the actual driver of the original
-  truncation by more than half. → [`ARCHITECTURE.md` §5.1.1](./ARCHITECTURE.md#511-a-real-incident-max_tokens-exhaustion-from-an-undersized-budget)
+  truncation by more than half. → [`ARCHITECTURE.md` §4.1.1](./ARCHITECTURE.md#411-a-real-incident-batch-responses-truncated-by-max_tokens-fixed-at-the-root-by-idx-correlation)
 
 
 - **Lazy, not eager, cache invalidation.** `insight-service`'s AI-generated
@@ -167,7 +167,7 @@ reconciliation endpoint capable of recomputing `spend_summary` and
 `spend_events` aggregate from source-of-truth transaction data. This
 became the data recovery mechanism for this service, independent of the
 queue's state.
-→ [`ARCHITECTURE.md` §4.3](./ARCHITECTURE.md#43-a-real-incident-worth-documenting-silent-sqs-message-loss)
+→ [`ARCHITECTURE.md` §3.3](./ARCHITECTURE.md#33-a-real-incident-silent-sqs-message-loss)
 
 
 - **A CSRF token that worked locally and broke in production.** The
@@ -200,6 +200,13 @@ what would come next:
 - **Automated DLQ replay.** A Lambda triggered by the CloudWatch alarms
   already watching DLQ depth — closing the manual-replay gap that
   currently requires a human to notice and act.
+
+- **Schema-per-service with per-service database roles.** All services
+  share one Postgres database today, with table ownership by convention
+  and no cross-service queries. A schema and a dedicated role per service
+  would turn that convention into an enforced `permission denied`
+  boundary, and the move is mechanical since no cross-service joins or
+  foreign keys exist.
 
 - **DynamoDB for static lookup data.** Alert preferences and the
   category list are both simple per-user key-value data with no real

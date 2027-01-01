@@ -1,5 +1,33 @@
 # AI-Powered Financial Advisor — Architecture & Design Documentation
 
+## Table of Contents
+
+- [1. System Overview](#1-system-overview)
+- [2. Service Inventory](#2-service-inventory)
+- [3. Event-Driven Pipeline](#3-event-driven-pipeline)
+  - [3.1 Transaction lifecycle (happy path)](#31-transaction-lifecycle-happy-path)
+  - [3.2 SQS queues and DLQ strategy](#32-sqs-queues-and-dlq-strategy)
+  - [3.3 A real incident: silent SQS message loss](#33-a-real-incident-silent-sqs-message-loss)
+  - [3.4 Alert fan-out (`alert-service` → SNS)](#34-alert-fan-out-alert-service--sns)
+  - [3.5 Idempotency at the write path](#35-idempotency-at-the-write-path)
+- [4. AI Integration](#4-ai-integration)
+  - [4.1 Categorization (`categorization-service`)](#41-categorization-categorization-service)
+  - [4.1.1 A real incident: batch responses truncated by `max_tokens`, fixed at the root by `idx` correlation](#411-a-real-incident-batch-responses-truncated-by-max_tokens-fixed-at-the-root-by-idx-correlation)
+  - [4.2 Spending Insights (`insight-service`, private)](#42-spending-insights-insight-service-private)
+  - [4.2.1 Cache stampede prevention — coalescing concurrent regenerations](#421-cache-stampede-prevention--coalescing-concurrent-regenerations)
+- [5. Data Model Highlights](#5-data-model-highlights)
+- [6. Third-Party Integration: Plaid (Sandbox)](#6-third-party-integration-plaid-sandbox)
+- [7. Authentication & Authorization](#7-authentication--authorization)
+  - [7.1 Authentication](#71-authentication)
+  - [7.2 User tiers](#72-user-tiers)
+- [8. Frontend](#8-frontend)
+- [9. Repository & Deployment Topology](#9-repository--deployment-topology)
+- [10. Key Design Decisions & Tradeoffs (Summary)](#10-key-design-decisions--tradeoffs-summary)
+- [11. Known Limitations / Explicit Roadmap Items](#11-known-limitations--explicit-roadmap-items)
+- [12. Report Service — Designed, Not Implemented](#12-report-service--designed-not-implemented)
+
+---
+
 ## 1. System Overview
 
 A microservices-based personal finance platform demonstrating event-driven
@@ -18,7 +46,7 @@ transaction pushes a category past its warning or limit threshold, an
 alert is generated and fanned out to the user's chosen notification
 channels (email/SMS) within the same few seconds — end to end, with no
 page reload and no manual refresh anywhere in the chain.
-
+ 
 ---
 
 ## 2. Service Inventory
@@ -40,86 +68,18 @@ Jackson 3 (`tools.jackson.*`, `JsonMapper`).
 `docker-compose.prod.yml`, CI/CD) live in a separate private repository,
 `financial-advisor-private`, which also contains the CI/CD pipeline that
 builds and deploys both repos together.
-
+ 
 ---
 
-## 3. Authentication & Authorization
+## 3. Event-Driven Pipeline
 
-### 3.1 Authentication
-**JWT is issued by `gateway-service` only, and is held in an `httpOnly` cookie**
-— never in `localStorage`, never read by JavaScript. Downstream services
-never validate tokens themselves — they trust two headers
-`JwtAuthFilter` injects `X-User-Id` and `X-User-Type`.
-
-> **Note:** Downstream services are never reachable from the internet at all;
-> they sit in a private VPC, with security groups permitting traffic only
-> from gateway-service over AWS Cloud Map's internal DNS. This network isolation is a real,
-> independent layer — an attacker cannot reach downstream services directly no matter
-> what the gateway's authentication & authorization logic does.
-
-**`gateway-service` itself is reached only through two independent layers
-in front of it**, before any JWT logic runs at all: the ALB's security
-group accepts inbound traffic only from CloudFront's AWS-managed
-prefix list (a direct request to the ALB's own DNS name is refused at
-the network level, not the application), and CloudFront injects a
-shared-secret header (`X-Origin-Verify`) on every request it forwards —
-gateway-service rejects anything missing a matching header before it
-reaches routing or auth. Together with JWT/cookie auth, that's three
-independent controls an attacker would have to defeat, not one. Full
-detail in `CLOUD-INFRASTRUCTURE.md` §5.
-
-**CSRF protection is required as a direct consequence of using
-cookies**. A double-submit cookie pattern is used (`XSRF-TOKEN`, non-`httpOnly`,
-compared against an `X-XSRF-TOKEN` header on every mutating request), with one adaptation
-specific to this deployment since the frontend (`vercel.app`) and backend
-(`cloudfront.net`) are on unrelated domains. Full flow and other details are documented in
-`SESSION-AUTHENTICATION.md`.
-
-**WebSocket authentication** relies on the
-same `fa_token`(`httpOnly`) cookie, which the browser attaches automatically to the
-WS upgrade handshake exactly like any other same-origin request — no
-special handling needed on the happy path. A `?token=` query-parameter
-fallback is used in
-case a browser's cookie policy ever blocks automatic attachment on a
-WS handshake specifically.
-Once a token is resolved (by whichever means), it's bridged into
-`WebSocketSession` attributes via a `WebSession`-based filter
-chains.
-
-### 3.2 User tiers
-
-| Tier           | View | Add/Import Txn | Delete Txn | Add Budget Goal | Edit Budget Goal | Alert Prefs | Plaid |
-|----------------|------|----------------|------------|-----------------|------------------|-------------|-------|
-| `VIEW_ONLY`    | Yes  | No             | No         | No              | No               | No          | No    |
-| `DEMO_USER`    | Yes  | Yes            | No         | Yes             | No               | No          | No    |
-| `PREMIUM_USER` | Yes  | Yes            | Yes        | Yes             | Yes              | Yes         | Yes   |
-
-Enforcement is **centralized at the gateway**, not duplicated per
-service — `UserPermissionFilter` holds an explicit denylist of
-method+path rules per tier and returns `403` before a forbidden request
-ever reaches a downstream service. Deliberate over inline per-controller
-checks: one rule set, not five. The frontend never hides or disables
-actions by tier — every button stays visible, and a `403` surfaces as a
-toast with the real backend message. Also deliberate: it proves the
-authorization is real and server-side, not cosmetic, and keeps the
-frontend free of a permission matrix that would otherwise have to stay
-in sync with the backend.
-
-Rate Limiting is also centralized at the gateway, not duplicated per service, and
-is Redis-backed fixed-window (not token-bucket or leaky-bucket) for
-simplicity and predictability.
-
----
-
-## 4. Event-Driven Pipeline
-
-### 4.1 Transaction lifecycle (happy path)
+### 3.1 Transaction lifecycle (happy path)
 
 <img src="./diagrams/02-transaction-sequence.svg" alt="Transaction Sequence diagram" style="height: 120%;width: 120%">
 
 ```
 POST /api/transactions (or CSV import, or Plaid sync)
-  -> idempotency-protected entry point — see 4.5
+  -> idempotency-protected entry point — see 3.5
   -> transaction-service saves row as PENDING
   -> publishes to categorization-queue.fifo (messageGroupId = transactionId)
   -> categorization-service consumes, calls Claude (constrained to a fixed
@@ -140,9 +100,9 @@ POST /api/transactions (or CSV import, or Plaid sync)
      DEDUPES (WARNING once/month, EXCEEDED once per 100%-band), checks per-user 
      notification preferences, publishes to SNS (fans out to EMAIL/SMS 
      subscribers via message-attribute filter policies), persists an Alert row
-
+ 
   -- meanwhile, decoupled from everything above (lazy, not synchronous) --
-
+ 
   -> insight-service (InsightTouchConsumer) consumes the touch signal,
      records changedAt for this userId in Redis — this
      alone does NOT trigger a Claude call
@@ -150,10 +110,10 @@ POST /api/transactions (or CSV import, or Plaid sync)
      InsightCacheService compares the cached result's generatedAt against
      that recorded changedAt; if the cache predates it, that request
      triggers the actual Claude call and regenerates insights — see
-     Section 5.2
+     Section 4.2
 ```
 
-### 4.2 SQS queues and DLQ strategy
+### 3.2 SQS queues and DLQ strategy
 
 | Queue                  | Type     | Consumer               | `messageGroupId`          |
 |------------------------|----------|------------------------|---------------------------|
@@ -235,7 +195,7 @@ meaningful recovery action.
 
 
 
-### 4.3 A real incident worth documenting: silent SQS message loss
+### 3.3 A real incident: silent SQS message loss
 
 During local development, LocalStack's SQS FIFO emulation entered a state
 where `sendMessage` succeeded and `receiveMessage` returned empty
@@ -243,14 +203,14 @@ indefinitely. No error surfaced on
 either producer or consumer side — this is a fundamentally different
 failure mode than a DLQ is designed to catch: a DLQ protects against "my
 consumer received a message and failed to process it," not "the queue
-silently never delivered a message it acknowledged accepting." 
+silently never delivered a message it acknowledged accepting."
 
 This incident directly motivated adding a **reconciliation endpoint** — a
 standing capability to recompute the existing `spend_summary` and `spend_events`
 aggregate from `transaction-service`'s source-of-truth data, since at-least-once
 queue delivery is a documented property of SQS (real or emulated). Fixes the data,
 not the transport — if the underlying
-queue is still broken, it needs to be repaired first, or reconciled numbers 
+queue is still broken, it needs to be repaired first, or reconciled numbers
 just get silently lost again by the next wave of messages.
 
 Recovery locally required deleting and recreating the affected queue — a
@@ -263,7 +223,7 @@ The reconciliation endpoint above is what actually carries the
 recovery weight in that scenario, independent of the queue's state.
 
 
-### 4.4 Alert fan-out (`alert-service` → SNS)
+### 3.4 Alert fan-out (`alert-service` → SNS)
 
 `alert-service` does not send notifications directly to individual
 channels. `BudgetBreachConsumer` publishes each processed breach to a
@@ -306,7 +266,7 @@ from dedup checks so fresh WARNING and EXCEEDED alerts fire correctly
 against the updated limit.
 
 
-### 4.5 Idempotency at the write path
+### 3.5 Idempotency at the write path
 
 Everything above protects against duplication *inside* the pipeline —
 FIFO grouping avoids races, `spend_events` dedupes redelivery,
@@ -319,7 +279,7 @@ two genuinely separate rows — each of which would then independently
 trigger its own categorization event, budget event, and potential alert,
 duplicating the entire downstream pipeline, not just the one row.
 
-**The mechanism (Stripe-style, for real HTTP callers):** a client-generated 
+**The mechanism (Stripe-style, for real HTTP callers):** a client-generated
 `Idempotency-Key` header, stable across retries of the *same*
 logical attempt. The server records `(userId, idempotencyKey) →
 request_hash, status, cached response` in a dedicated table, enforced by
@@ -344,19 +304,19 @@ lighter claim-or-skip check keyed on Plaid's own stable `transaction_id`,
 with no response to cache. `DemoDataSeedingJob` skips it entirely —
 synthetic data, not a real risk.
 
-**Expiry** : a daily scheduled job purges any `idempotency_keys` row older than 24 hours, matching the 
-same window Stripe's own idempotency implementation documents. The key's job is only ever to catch 
-a retry of the same request — a browser-level retry, a client bug firing twice in quick succession — not 
-to protect a resource indefinitely. Past that window, the row is dead weight: no legitimate retry is still 
-in flight a day later, so keeping it around only grows the table without adding any real protection. 
+**Expiry** : a daily scheduled job purges any `idempotency_keys` row older than 24 hours, matching the
+same window Stripe's own idempotency implementation documents. The key's job is only ever to catch
+a retry of the same request — a browser-level retry, a client bug firing twice in quick succession — not
+to protect a resource indefinitely. Past that window, the row is dead weight: no legitimate retry is still
+in flight a day later, so keeping it around only grows the table without adding any real protection.
 Without this, `idempotency_keys` would accumulate forever, one row per transaction created through the full-mechanism path.
 
-
+ 
 ---
 
-## 5. AI Integration
+## 4. AI Integration
 
-### 5.1 Categorization (`categorization-service`)
+### 4.1 Categorization (`categorization-service`)
 
 Claude is prompted with each transaction's description/amount and
 constrained to return exactly one value from a fixed `Category` enum.
@@ -405,7 +365,7 @@ budget-queue publish is fully independent of every other's within the
 same batch. See `ARCHITECTURE-DECISIONS.md` §13 for the concurrency
 reasoning.
 
-### 5.1.1 A real incident: max_tokens exhaustion from an undersized budget
+### 4.1.1 A real incident: batch responses truncated by `max_tokens`, fixed at the root by `idx` correlation
 
 Production logs showed `stop_reason: "max_tokens"` on real 9- and
 10-item batches — the original formula (`100 + items.size() * 20`)
@@ -422,7 +382,7 @@ truncated 80- or 100-item batch has a much larger blast radius than a
 truncated 10-item one. Hence, background batches were capped at 30
 rather than left unbounded — the same underlying risk that caused this
 incident at size 9-10, just worse at scale. The formula itself was corrected to `150 + items.size() * 60`, sized
-against that ~40-token/entry figure. 
+against that ~40-token/entry figure.
 
 But the change that actually
 addressed the root cause was switching the Claude correlation key from
@@ -434,7 +394,7 @@ budgets roughly 4x the actual need.
 
 
 
-### 5.2 Spending Insights (`insight-service`, private)
+### 4.2 Spending Insights (`insight-service`, private)
 
 Generates AI-powered spending summaries, personalized tips, and anomaly
 detection from a user's current-month transaction and budget data.
@@ -484,9 +444,9 @@ the real implementation would, useful for testing the pipeline without
 spending API calls.
 
 
-### 5.2.1 Cache stampede prevention — coalescing concurrent regenerations
+### 4.2.1 Cache stampede prevention — coalescing concurrent regenerations
 
-§5.2's lazy staleness check (compare `generatedAt` against the latest
+§4.2's lazy staleness check (compare `generatedAt` against the latest
 touch timestamp, on read) correctly decides *when* a regeneration is
 needed, but on its own says nothing about *how many* regenerations happen
 if several requests hit that same decision at once. In practice this was
@@ -521,25 +481,28 @@ wrapped around the Claude HTTP call itself, isolated from every other
 layer) showed real generation time for this account running
 **22–25 seconds** — the lock TTL and retry budget are set with real
 margin above that measured figure.
-
+ 
 ---
 
-## 6. Data Model Highlights
+## 5. Data Model Highlights
 
-- **Database-per-service** — no service queries another's database
-  directly. See `ARCHITECTURE-DECISIONS.md` §5.
-  
+- **Service-owned tables** — all services share one Postgres database, but
+  every table belongs to exactly one service, with independent Flyway
+  history per service, and no service queries another's tables directly
+  (e.g., `budget-service` maintains its own `spend_summary` aggregate
+  rather than querying `transaction-service`'s tables on every request).
+
 
 - **`plaid_items`** (transaction-service) — `user_id UNIQUE`. A row
   gates the Plaid-linked feature set and a `status`
   column (`ACTIVE`/`PAUSED`/`NEEDS_REPAIR`) distinguishes an active
-  connection from a paused or broken one. See §7 and `ARCHITECTURE-DECISIONS.md` §11.
+  connection from a paused or broken one. See §6 and `ARCHITECTURE-DECISIONS.md` §11.
 
 
 - **`idempotency_keys`** (transaction-service) — guards the write path
   itself, not just internal message processing; a unique constraint on
   `(user_id, idempotency_key)` is what actually enforces correctness
-  under concurrency, not application code. See §4.5 and
+  under concurrency, not application code. See §3.5 and
   `ARCHITECTURE-DECISIONS.md` §8.
 
 
@@ -569,10 +532,10 @@ margin above that measured figure.
   stores per-user channel/threshold settings — documented as a planned
   migration, not a gap; see Section §11.
 
-
+ 
 ---
 
-## 7. Third-Party Integration: Plaid (Sandbox)
+## 6. Third-Party Integration: Plaid (Sandbox)
 
 - Scoped to `PREMIUM_USER` only.
 
@@ -635,18 +598,86 @@ margin above that measured figure.
 
 ---
 
+## 7. Authentication & Authorization
+
+### 7.1 Authentication
+**JWT is issued by `gateway-service` only, and is held in an `httpOnly` cookie**
+— never in `localStorage`, never read by JavaScript. Downstream services
+never validate tokens themselves — they trust two headers
+`JwtAuthFilter` injects `X-User-Id` and `X-User-Type`.
+
+> **Note:** Downstream services are never reachable from the internet at all;
+> they sit in a private VPC, with security groups permitting traffic only
+> from gateway-service over AWS Cloud Map's internal DNS. This network isolation is a real,
+> independent layer — an attacker cannot reach downstream services directly no matter
+> what the gateway's authentication & authorization logic does.
+
+**`gateway-service` itself is reached only through two independent layers
+in front of it**, before any JWT logic runs at all: the ALB's security
+group accepts inbound traffic only from CloudFront's AWS-managed
+prefix list (a direct request to the ALB's own DNS name is refused at
+the network level, not the application), and CloudFront injects a
+shared-secret header (`X-Origin-Verify`) on every request it forwards —
+gateway-service rejects anything missing a matching header before it
+reaches routing or auth. Together with JWT/cookie auth, that's three
+independent controls an attacker would have to defeat, not one. Full
+detail in `CLOUD-INFRASTRUCTURE.md` §5.
+
+**CSRF protection is required as a direct consequence of using
+cookies**. A double-submit cookie pattern is used (`XSRF-TOKEN`, non-`httpOnly`,
+compared against an `X-XSRF-TOKEN` header on every mutating request), with one adaptation
+specific to this deployment since the frontend (`vercel.app`) and backend
+(`cloudfront.net`) are on unrelated domains. Full flow and other details are documented in
+`SESSION-AUTHENTICATION.md`.
+
+**WebSocket authentication** relies on the
+same `fa_token`(`httpOnly`) cookie, which the browser attaches automatically to the
+WS upgrade handshake exactly like any other same-origin request — no
+special handling needed on the happy path. A `?token=` query-parameter
+fallback is used in
+case a browser's cookie policy ever blocks automatic attachment on a
+WS handshake specifically.
+Once a token is resolved (by whichever means), it's bridged into
+`WebSocketSession` attributes via a `WebSession`-based filter
+chains.
+
+### 7.2 User tiers
+
+| Tier           | View | Add/Import Txn | Delete Txn | Add Budget Goal | Edit Budget Goal | Alert Prefs | Plaid |
+|----------------|------|----------------|------------|-----------------|------------------|-------------|-------|
+| `VIEW_ONLY`    | Yes  | No             | No         | No              | No               | No          | No    |
+| `DEMO_USER`    | Yes  | Yes            | No         | Yes             | No               | No          | No    |
+| `PREMIUM_USER` | Yes  | Yes            | Yes        | Yes             | Yes              | Yes         | Yes   |
+
+Enforcement is **centralized at the gateway**, not duplicated per
+service — `UserPermissionFilter` holds an explicit denylist of
+method+path rules per tier and returns `403` before a forbidden request
+ever reaches a downstream service. Deliberate over inline per-controller
+checks: one rule set, not five. The frontend never hides or disables
+actions by tier — every button stays visible, and a `403` surfaces as a
+toast with the real backend message. Also deliberate: it proves the
+authorization is real and server-side, not cosmetic, and keeps the
+frontend free of a permission matrix that would otherwise have to stay
+in sync with the backend.
+
+Rate Limiting is also centralized at the gateway, not duplicated per service, and
+is Redis-backed fixed-window (not token-bucket or leaky-bucket) for
+simplicity and predictability.
+ 
+---
+
 ## 8. Frontend
 
 React + TypeScript + Redux Toolkit + Axios + Vite (React 19, Vite 8).
 
-- **State:** one slice per domain (`auth`, `transactions`, `budgets`, `insights`, `alerts`, `plaid`), 
-  each following an identical pattern — `rejectWithValue` on every mutating thunk so a failed request's 
+- **State:** one slice per domain (`auth`, `transactions`, `budgets`, `insights`, `alerts`, `plaid`),
+  each following an identical pattern — `rejectWithValue` on every mutating thunk so a failed request's
   real backend error body reaches the reducer intact rather than Axios's generic rejection — one structural rule applied
   uniformly, not a per-slice judgment call.
 
-- **Auth:** `httpOnly` cookie-based session, no token in `localStorage` — refreshed via `checkSession()` 
-  on mount, with `ProtectedRoute` gating on a distinct `sessionChecked` flag rather than `isAuthenticated` 
-  alone, to avoid a premature redirect before that check has actually resolved. The CSRF token is sourced 
+- **Auth:** `httpOnly` cookie-based session, no token in `localStorage` — refreshed via `checkSession()`
+  on mount, with `ProtectedRoute` gating on a distinct `sessionChecked` flag rather than `isAuthenticated`
+  alone, to avoid a premature redirect before that check has actually resolved. The CSRF token is sourced
   from Redux state (populated from the login/session response body).
   Full flow in `SESSION-AUTHENTICATION.md`.
 
@@ -661,15 +692,15 @@ React + TypeScript + Redux Toolkit + Axios + Vite (React 19, Vite 8).
 
 - **Idempotency at the client:** a fresh `Idempotency-Key` (`crypto.randomUUID()`) generated once per logical submit — not per
   HTTP call — threaded through the manual-add and CSV-import write paths, so a retried request (a flaky connection,
-  a double-fired dispatch) replays the original cached response instead of creating a duplicate row. See §4.5.
+  a double-fired dispatch) replays the original cached response instead of creating a duplicate row. See §3.5.
 
-- **Cross-account state hygiene:** the root reducer wipes every slice back to its initial state on logout. 
-  Two distinct triggers reset it — an explicit "Log out" click (which calls the real backend endpoint) and an 
-  automatic 401 anywhere else in the app (which only clears local state) — since a session that's already 
+- **Cross-account state hygiene:** the root reducer wipes every slice back to its initial state on logout.
+  Two distinct triggers reset it — an explicit "Log out" click (which calls the real backend endpoint) and an
+  automatic 401 anywhere else in the app (which only clears local state) — since a session that's already
   invalid server-side has nothing left to log out.
 
-- **Error presentation:** a shared `Toast` component (top-center, auto-dismissing, dismissible) replaces inline 
-  form-error text throughout — deliberately styled as a system notification rather than per-field validation text, 
+- **Error presentation:** a shared `Toast` component (top-center, auto-dismissing, dismissible) replaces inline
+  form-error text throughout — deliberately styled as a system notification rather than per-field validation text,
   matching the "backend is the source of truth, frontend just reflects it" authorization model.
 
 - **Design system:** a "ledger" aesthetic — chalk/ink/hairline-rule palette, Space Grotesk (display) + Inter (body) +
@@ -678,6 +709,7 @@ React + TypeScript + Redux Toolkit + Axios + Vite (React 19, Vite 8).
   to land exactly when the WebSocket push resolves it.
 
 ---
+
 ## 9. Repository & Deployment Topology
 
 ```
@@ -690,7 +722,7 @@ financial-advisor/                    (public)
 ├── financial-advisor-ui/           (React frontend)
 ├── docker-compose.yml              (local dev — LocalStack, Postgres, Redis, MailHog)
 └── localstack/init/                (queue/topic bootstrap script)
-
+ 
 financial-advisor-private/          (private)
 ├── insight-service/
 ├── deploy/
@@ -728,41 +760,42 @@ Full infrastructure detail — network architecture, IAM separation, the
 WebSocket heartbeat/reconnect design, and the complete stack-by-stack
 CloudFormation breakdown — lives in [`CLOUD-INFRASTRUCTURE.md`](./CLOUD-INFRASTRUCTURE.md); this
 section is a summary, not the canonical source.
-
+ 
 ---
 
 ## 10. Key Design Decisions & Tradeoffs (Summary)
 
 
-| Decision                                                                                                      | Alternative considered                          | Why this way                                                                                                                                                                                                                                                                                                                                     |
-|---------------------------------------------------------------------------------------------------------------|-------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Gateway-centralized authorization                                                                             | Per-service inline checks                       | One rule set; avoids drift across 5 services                                                                                                                                                                                                                                                                                                     |
-| Frontend never disables buttons by tier                                                                       | Client-side permission matrix                   | Removes duplicated rule-set-in-sync risk; demonstrates real server-side enforcement                                                                                                                                                                                                                                                              |
-| Plaid disconnect = pause (`status=PAUSED`), not delete; genuine breakage repaired via Update Mode, not relink | Hard delete + fresh Link on reconnect           | Plaid issues a new, unrelated `item_id` on every fresh link — hard delete was the direct cause of a real duplicate-data bug; pausing preserves the cursor, so resuming needs no relink at all. Update Mode repairs a genuinely broken connection (expired credentials, revoked consent) the same way — same Item, same cursor, no relink either. |
-| WebSocket push for live category updates                                                                      | Client-side polling                             | Categorization timing is variable and unknown in advance; push notifies the instant it's ready with zero wasted requests instead of polling too aggressively or too conservatively                                                                                                                                                               |
-| Source-aware batching in categorization-service                                                               | One Claude call per transaction                 | Amortizes fixed prompt overhead across a batch instead of paying it per transaction; batch size and timing differ by source — immediate for user-triggered sources and accumulated for background sources                                                                                                                                        |
-| Insight cache invalidation is lazy (read-time check)                                                          | Eager invalidate-on-write                       | A timing problem, not a volume one — nothing should call Claude until someone's actually about to see the result, no matter how many writes happened first; unrelated writes (a manual add, two separate Plaid syncs, a CSV import) each just record a cheap timestamp, and exactly one regeneration happens on the next real read               |
-| `spend_summary` table pre-aggregated local aggregate                                                          | Cross-service `SUM` query on every budget check | O(1) read regardless of transaction volume; eliminates hidden schema coupling and runtime dependency on `transaction-service`                                                                                                                                                                                                                    |
-| `spend_events` table idempotency ledger                                                                       | Trust SQS exactly-once                          | SQS is at-least-once; a redelivered message without dedup double-counts spend and corrupts the aggregate — proven risk, not hypothetical                                                                                                                                                                                                         |
-| `categorization-queue` grouped by `transactionId`                                                             | Group by `userId`                               | A Claude failure for one transaction should never block categorization of unrelated transactions for the same user                                                                                                                                                                                                                               |
-| `budget-events-queue` grouped by `userId+category`                                                            | Group by `userId` alone                         | Limits blast radius — a stuck GROCERIES message blocks only GROCERIES, not all budget events for that user; race condition risk on concurrent `spend_summary` writes mitigated by atomic Postgres upsert                                                                                                                                         |
-| `budget-breach-queue` grouped by `userId+category`                                                            | Group by `userId` alone                         | Same blast-radius reasoning; `alert-service` idempotency check makes DLQ replay safe regardless of redelivery count                                                                                                                                                                                                                              |
-| Alert deduplication in `alert-service`, not `budget-service`                                                  | Dedup at publish time in `budget-service`       | Deduplication is a notification concern, not a budget concern; `budget-service` should not know about alert history or channel preferences                                                                                                                                                                                                       |
-| SNS `String.Array` filter policy on `notificationTypes`                                                       | Separate publish per channel                    | One publish reaches all matching subscribers; adding a new channel (PUSH) requires only a new SNS subscriber with a matching filter policy — zero changes to `alert-service`                                                                                                                                                                     |
-| Reconciliation endpoint (recomputes `spend_summary`,`spend_events`)                                           | Rely solely on DLQ replay                       | DLQs don't catch "message silently never delivered". This is the data recovery mechanism for this service, independent of the queue's state                                                                                                                                                                                                      |
-| `PendingTransactionRecoveryJob` daily at 2AM                                                                  | Lambda DLQ replay                               | Simpler; recovery source is the `transactions` table (persistent, always available), not the DLQ message (ephemeral, may have been discarded); covers the scenario where the message was never delivered at all — a case DLQ replay cannot handle                                                                                                |
-| No automated Lambda-based DLQ replay                                                                          | Lambda auto-replay on alarm                     | `PendingTransactionRecoveryJob` self-heals categorization failures; budget/alert DLQ failures require manual replay — acceptable at this scale, Lambda replay documented as the production-correct addition                                                                                                                                      |
-| CloudFront in front of an HTTP-only ALB                                                                       | Custom Domain                                   | Avoided the cost and DNS complexity of a custom domain + ACM certificate purely to unblock HTTPS for a browser-facing frontend calling the API (CloudFront's default domain provides HTTPS termination and a certificate automatically)                                                                                                          |
-| AWS ECS Fargate for Container Orchestration                                                                   | AWS EC2 + Docker Compose                        | AWS Fargate gave each service dedicated, independently-sized resources and removed host management entirely.                                                                                                                                                                                                                                     |
-| Plaid sync: scheduled poll, not webhook                                                                       | Webhook (`SYNC_UPDATES_AVAILABLE`)              | Webhook receipt/signature-verification just isn't worth building for a single Sandbox-linked Item — polling is simpler and sufficient at this scale                                                                                                                                                                                              |
-| Alert preferences in Postgres (`alert_preferences`)                                                           | DynamoDB                                        | Simpler for portfolio scope; preferences are simple key-value-per-user data with no relational structure — DynamoDB is the correct production target and is documented as a planned migration                                                                                                                                                    |
-
+| Decision                                                                                                      | Alternative considered                                 | Why this way                                                                                                                                                                                                                                                                                                                                     |
+|---------------------------------------------------------------------------------------------------------------|--------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Gateway-centralized authorization                                                                             | Per-service inline checks                              | One rule set; avoids drift across 5 services                                                                                                                                                                                                                                                                                                     |
+| Frontend never disables buttons by tier                                                                       | Client-side permission matrix                          | Removes duplicated rule-set-in-sync risk; demonstrates real server-side enforcement                                                                                                                                                                                                                                                              |
+| Plaid disconnect = pause (`status=PAUSED`), not delete; genuine breakage repaired via Update Mode, not relink | Hard delete + fresh Link on reconnect                  | Plaid issues a new, unrelated `item_id` on every fresh link — hard delete was the direct cause of a real duplicate-data bug; pausing preserves the cursor, so resuming needs no relink at all. Update Mode repairs a genuinely broken connection (expired credentials, revoked consent) the same way — same Item, same cursor, no relink either. |
+| WebSocket push for live category updates                                                                      | Client-side polling                                    | Categorization timing is variable and unknown in advance; push notifies the instant it's ready with zero wasted requests instead of polling too aggressively or too conservatively                                                                                                                                                               |
+| Source-aware batching in categorization-service                                                               | One Claude call per transaction                        | Amortizes fixed prompt overhead across a batch instead of paying it per transaction; batch size and timing differ by source — immediate for user-triggered sources and accumulated for background sources                                                                                                                                        |
+| Insight cache invalidation is lazy (read-time check)                                                          | Eager invalidate-on-write                              | A timing problem, not a volume one — nothing should call Claude until someone's actually about to see the result, no matter how many writes happened first; unrelated writes (a manual add, two separate Plaid syncs, a CSV import) each just record a cheap timestamp, and exactly one regeneration happens on the next real read               |
+| `spend_summary` table pre-aggregated local aggregate                                                          | Cross-service `SUM` query on every budget check        | O(1) read regardless of transaction volume; eliminates hidden table-structure coupling and runtime dependency on `transaction-service`                                                                                                                                                                                                           |
+| `spend_events` table idempotency ledger                                                                       | Trust SQS exactly-once                                 | SQS is at-least-once; a redelivered message without dedup double-counts spend and corrupts the aggregate — proven risk, not hypothetical                                                                                                                                                                                                         |
+| `categorization-queue` grouped by `transactionId`                                                             | Group by `userId`                                      | A Claude failure for one transaction should never block categorization of unrelated transactions for the same user                                                                                                                                                                                                                               |
+| `budget-events-queue` grouped by `userId+category`                                                            | Group by `userId` alone                                | Limits blast radius — a stuck GROCERIES message blocks only GROCERIES, not all budget events for that user; race condition risk on concurrent `spend_summary` writes mitigated by atomic Postgres upsert                                                                                                                                         |
+| `budget-breach-queue` grouped by `userId+category`                                                            | Group by `userId` alone                                | Same blast-radius reasoning; `alert-service` idempotency check makes DLQ replay safe regardless of redelivery count                                                                                                                                                                                                                              |
+| Alert deduplication in `alert-service`, not `budget-service`                                                  | Dedup at publish time in `budget-service`              | Deduplication is a notification concern, not a budget concern; `budget-service` should not know about alert history or channel preferences                                                                                                                                                                                                       |
+| SNS `String.Array` filter policy on `notificationTypes`                                                       | Separate publish per channel                           | One publish reaches all matching subscribers; adding a new channel (PUSH) requires only a new SNS subscriber with a matching filter policy — zero changes to `alert-service`                                                                                                                                                                     |
+| Reconciliation endpoint (recomputes `spend_summary`,`spend_events`)                                           | Rely solely on DLQ replay                              | DLQs don't catch "message silently never delivered". This is the data recovery mechanism for this service, independent of the queue's state                                                                                                                                                                                                      |
+| `PendingTransactionRecoveryJob` daily at 2AM                                                                  | Lambda DLQ replay                                      | Simpler; recovery source is the `transactions` table (persistent, always available), not the DLQ message (ephemeral, may have been discarded); covers the scenario where the message was never delivered at all — a case DLQ replay cannot handle                                                                                                |
+| No automated Lambda-based DLQ replay                                                                          | Lambda auto-replay on alarm                            | `PendingTransactionRecoveryJob` self-heals categorization failures; budget/alert DLQ failures require manual replay — acceptable at this scale, Lambda replay documented as the production-correct addition                                                                                                                                      |
+| CloudFront in front of an HTTP-only ALB                                                                       | Custom Domain                                          | Avoided the cost and DNS complexity of a custom domain + ACM certificate purely to unblock HTTPS for a browser-facing frontend calling the API (CloudFront's default domain provides HTTPS termination and a certificate automatically)                                                                                                          |
+| AWS ECS Fargate for Container Orchestration                                                                   | AWS EC2 + Docker Compose                               | AWS Fargate gave each service dedicated, independently-sized resources and removed host management entirely.                                                                                                                                                                                                                                     |
+| Plaid sync: scheduled poll, not webhook                                                                       | Webhook (`SYNC_UPDATES_AVAILABLE`)                     | Webhook receipt/signature-verification just isn't worth building for a single Sandbox-linked Item — polling is simpler and sufficient at this scale                                                                                                                                                                                              |
+| Shared database, service-owned tables                                                                         | Database or schema per service, with per-service roles | One instance is simpler and cheaper at this scale; no cross-service queries, joins or foreign keys exist, so moving to schemas and roles later is mechanical. The tradeoff is that the boundary is by convention, not enforced by Postgres                                                                                                       |
+| Alert preferences in Postgres (`alert_preferences`)                                                           | DynamoDB                                               | Simpler for portfolio scope; preferences are simple key-value-per-user data with no relational structure — DynamoDB is the correct production target and is documented as a planned migration                                                                                                                                                    |
+ 
 ---
 
 ## 11. Known Limitations / Explicit Roadmap Items
 
 - No automated Lambda-based DLQ replay — manual replay only, for the
-  services/scenarios noted in Section 4.2. (CloudWatch alarms on DLQ depth
+  services/scenarios noted in Section 3.2. (CloudWatch alarms on DLQ depth
   are provisioned in CloudFormation and active.)
 
 
@@ -772,6 +805,17 @@ section is a summary, not the canonical source.
   budget-events-queue → budget-service → budget-breach-queue → alert-service`.
   A real production system at this level of async fan-out would typically have OpenTelemetry
   or X-Ray correlating every hop under one trace.
+
+
+- Shared database, table ownership by convention — not schema-per-service.
+  All services share one Postgres database and one schema (`public`).
+  Each table belongs to one service, with its own Flyway history per
+  service, and no service queries another's tables, but nothing at the
+  database level enforces that. The production path is a schema and a
+  dedicated database role per service, so a cross-service read fails with
+  `permission denied` instead of relying on code review. Because no
+  cross-service joins or foreign keys exist, the migration is mechanical.
+  Deferred deliberately: one instance is simpler and cheaper at this scale.
 
 
 - No Resilience4j integration to standardize consistent resilience
@@ -879,7 +923,7 @@ not the individual technology choices:
 PostgreSQL and generates a **fresh pre-signed URL on demand**, rather
 than persisting a long-lived public link — the same "don't hand out a
 permanent credential when a short-lived one does the job" instinct
-already applied to this project's actual auth design (§3), just applied
+already applied to this project's actual auth design (§7), just applied
 here to object storage access instead of a session.
 
 ### 12.4 What would need to actually change to build this
@@ -893,3 +937,4 @@ retention, and SES sending configured for this use case specifically
 (distinct from the transactional alert emails `alert-service` already
 sends). None of that exists yet — this section is the blueprint for
 that work, not a description of something running today.
+ 

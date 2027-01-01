@@ -40,7 +40,7 @@
 <line x1="0" y1="1026" x2="1500" y2="1026" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
 <line x1="0" y1="1052" x2="1500" y2="1052" stroke="#D8DDD7" stroke-width="1" opacity="0.3"/>
 <text x="40" y="46" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="26" font-weight="700" fill="#14231F" letter-spacing="-0.3">Database Schema</text>
-<text x="40" y="68" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="11" fill="#4A5750" letter-spacing="0.5">ENTITY-RELATIONSHIP — GROUPED BY SERVICE BOUNDARY (DATABASE-PER-SERVICE)</text>
+<text x="40" y="68" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="11" fill="#4A5750" letter-spacing="0.5">ENTITY-RELATIONSHIP — GROUPED BY SERVICE OWNERSHIP (SHARED DATABASE, TABLES OWNED PER SERVICE)</text>
 <line x1="40" y1="80" x2="1460" y2="80" stroke="#14231F" stroke-width="1.5"/>
 <rect x="40" y="100" width="280" height="22" fill="#14231F"/>
 <text x="50" y="115" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10.5" font-weight="700" fill="#FFFFFF" letter-spacing="0.6">GATEWAY-SERVICE</text>
@@ -240,8 +240,8 @@
 <text x="104" y="878" font-family="'Inter',Arial,sans-serif" font-size="9.5" fill="#4A5750">Solid = column list</text>
 <line x1="56" y1="892" x2="96" y2="892" stroke="#3D5A80" stroke-width="1" stroke-dasharray="3,3"/>
 <text x="104" y="896" font-family="'Inter',Arial,sans-serif" font-size="9.5" fill="#4A5750">Dashed = logical FK only</text>
-<text x="40" y="928" font-family="'Inter',Arial,sans-serif" font-size="10.5" font-weight="600" fill="#14231F">No cross-schema foreign keys exist.</text>
-<text x="40" y="946" font-family="'Inter',Arial,sans-serif" font-size="9.5" fill="#4A5750">Every "user_id" link is enforced only by convention — each service owns and migrates its own schema independently.</text>
+<text x="40" y="928" font-family="'Inter',Arial,sans-serif" font-size="10.5" font-weight="600" fill="#14231F">No cross-service foreign keys exist.</text>
+<text x="40" y="946" font-family="'Inter',Arial,sans-serif" font-size="9.5" fill="#4A5750">Every "user_id" link is enforced only by convention — each service owns and migrates its own tables independently.</text>
 <text x="40" y="961" font-family="'Inter',Arial,sans-serif" font-size="9.5" fill="#4A5750">One dashed connector is drawn per service boundary, not per table — every table within a boundary independently</text>
 <text x="40" y="976" font-family="'Inter',Arial,sans-serif" font-size="9.5" fill="#4A5750">holds its own user_id column; drawn once per boundary to avoid clutter</text>
 <text x="40" y="991" font-family="'Inter',Arial,sans-serif" font-size="9.5" fill="#4A5750">created_at / updated_at audit columns are omitted throughout for clarity — every table has them; shown here only</text>
