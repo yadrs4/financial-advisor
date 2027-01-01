@@ -128,7 +128,7 @@
 <rect x="662" y="310" width="260" height="60" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
 <rect x="662" y="310" width="3" height="60" fill="#14231F"/>
 <text x="678" y="331" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="13" font-weight="600" fill="#14231F">RDS PostgreSQL</text>
-<text x="678" y="346" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">one instance, per-service schemas</text>
+<text x="678" y="346" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">one instance, service-owned tables</text>
 <rect x="662" y="384" width="260" height="60" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
 <rect x="662" y="384" width="3" height="60" fill="#14231F"/>
 <text x="678" y="405" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="13" font-weight="600" fill="#14231F">ElastiCache Redis</text>

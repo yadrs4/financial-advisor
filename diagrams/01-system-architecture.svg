@@ -115,7 +115,7 @@
 <rect x="1010" y="100" width="250" height="50" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
 <rect x="1010" y="100" width="3" height="50" fill="#14231F"/>
 <text x="1026" y="121" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="13" font-weight="600" fill="#14231F">PostgreSQL</text>
-<text x="1026" y="136" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">database-per-service</text>
+<text x="1026" y="136" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="10" fill="#4A5750">service-owned tables</text>
 <rect x="1010" y="166" width="250" height="50" rx="4" fill="#FFFFFF" stroke="#D8DDD7" stroke-width="1"/>
 <rect x="1010" y="166" width="3" height="50" fill="#14231F"/>
 <text x="1026" y="187" font-family="'Space Grotesk','Avenir Next',Arial,sans-serif" font-size="13" font-weight="600" fill="#14231F">Redis</text>
@@ -177,5 +177,5 @@
 <text x="746" y="784" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="10.5" fill="#14231F">External API call</text>
 <line x1="714" y1="800" x2="738" y2="800" stroke="#C48A1C" stroke-width="2" stroke-dasharray="5,4"/>
 <text x="746" y="804" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="10.5" fill="#14231F">Async event (SQS/SNS)</text>
-<text x="40" y="916" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="9.5" fill="#4A5750">FIG. 1 &#8212; every connector is right-angled and colored by kind; no service reads another's database directly.</text>
+<text x="40" y="916" font-family="'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="9.5" fill="#4A5750">FIG. 1 &#8212; every connector is right-angled and colored by kind; no service reads another's tables directly.</text>
 </svg>

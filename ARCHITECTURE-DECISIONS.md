@@ -1,8 +1,7 @@
 # Architecture & Design Decisions
 
 This document explains *why* each major technology and pattern choice was
-made — rather than just
-describing what was built. Companion to `ARCHITECTURE.md`, which covers
+made. Companion to `ARCHITECTURE.md`, which covers
 the system's structure; this covers the reasoning behind it.
 
 ---
@@ -125,42 +124,60 @@ already handles fine via competing-consumer semantics).
 
 ---
 
-## 5. Database-per-service, enforced even when it's inconvenient
+## 5. Service-owned tables, enforced even when it's inconvenient
 
 This is one of the more widely-cited principles of proper microservice
 design — often stated as "each service's data is private to that service"
 — precisely because it's also one of the easiest to quietly violate under
 deadline pressure.
-Treating it as a hard rule rather than a guideline is what actually
-preserves the benefit: services that can be deployed, tested, and scaled
-independently only stay independent if nothing outside a service can reach
-into its schema, since that hidden coupling is invisible in code review
+
+All services share a single Postgres database, a deliberate
+cost/operations tradeoff at this project's scale (one instance to run,
+patch and pay for rather than several). Ownership is logical, not
+physical: every table belongs to exactly one service, and each service
+runs its own Flyway migrations against its own history table
+(`flyway_schema_history_budget`, `_transaction`, `_alert`, `_gateway`), so
+one service's migrations can never touch or block another's. Treating
+table ownership as a hard rule is what preserves
+the benefit: services that can be deployed, tested, and scaled
+independently only stay independent if nothing outside a service reads or
+writes its tables, since that hidden coupling is invisible in code review
 the moment it's disguised as "just a join."
 
-No service queries another service's database directly, without exception.
-The clearest instance is `budget-service`'s `spend_summary`/`spend_events`
-pair — maintained locally rather than computed via a cross-database query
+No service queries another service's tables directly, without exception,
+even though sharing a database would make that technically trivial. The
+clearest instance is `budget-service`'s `spend_summary`/`spend_events`
+pair — maintained locally rather than computed via a cross-service query
 or an HTTP call to `transaction-service` on every check, both of which
 were prototyped and rejected. See §6 for the full reasoning.
 
 The principle generalizes beyond that one write-heavy aggregate case,
 though — `insight-service` is the other clear example, on the read side.
 Building an AI-generated summary genuinely requires data that lives in
-three other services' databases (transactions, budget goals, user
-profile). `InsightDataAggregationService` calls each service's
-HTTP API concurrently, even though it's a purely read-heavy aggregator with
-no write path at all. It doesn't query the databases directly because the same 
-schema-coupling risk applies regardless
-of direction — a column rename in `transaction-service` would break
-`insight-service`'s query just as silently as it would `budget-service`'s
-— so the rule holds without a read/write carve-out. `insight-service`
-never touches another service's database directly; it only ever sees
-data another service has explicitly chosen to expose through an
-endpoint.
+three other services' tables (transactions, budget goals, user profile).
+`InsightDataAggregationService` calls each service's HTTP API
+concurrently, even though it's a purely read-heavy aggregator with no
+write path at all. It doesn't query the tables directly because the same
+coupling risk applies regardless of direction — a column rename in
+`transaction-service` would break `insight-service`'s query just as
+silently as it would `budget-service`'s — so the rule holds without a
+read/write carve-out. `insight-service` never touches another service's
+tables directly; it only ever sees data another service has explicitly
+chosen to expose through an endpoint.
+
+**What the shared database costs:** the boundary is enforced by
+convention and code review, not by Postgres. Services share one database
+instance and one schema, so they also share a failure and resource domain
+(one service's heavy query or an instance outage affects all of them),
+and nothing at the database level stops a service from reading another's
+table. No cross-service foreign keys or joins exist, so splitting a
+service's tables onto its own database or schema later is mechanical. The
+production step would be per-service schemas with per-service database
+roles, which turn the convention into an enforced permission boundary.
 
 ---
 
-## 6. `spend_summary` and `spend_events` — Pre-Aggregated Local State over Cross-Database Queries and HTTP Calls
+## 6. `spend_summary` and `spend_events` — Pre-Aggregated Local State over Cross-Service Queries and HTTP Calls
 
 `budget-service` maintains its own `spend_summary`
 table (`user_id + category + month → total_spent`), updated via an atomic
@@ -172,19 +189,21 @@ primary-key lookup: O(1) regardless of transaction volume.
 Both rejected alternatives share the same fundamental problem — they degrade
 linearly with transaction volume:
 
-- **Direct cross-database query** (`SELECT SUM(amount) FROM transactions ...`):
-  technically possible since both services share the same Postgres instance,
+- **Direct cross-service query** (`SELECT SUM(amount) FROM transactions ...`):
+  technically possible since all services share the same Postgres database,
   but scans every transaction row for that user+category+month on every budget
-  check, and couples `budget-service` to `transaction-service`'s schema —
-  a column rename or index change breaks `budget-service` silently, with no
-  compile-time signal and no visible boundary violation in code review.
+  check, and couples `budget-service` to `transaction-service`'s table
+  structure — a column rename or index change breaks `budget-service`
+  silently, with no compile-time signal and no visible boundary violation in
+  code review.
 
-- **HTTP call to `transaction-service`** :
-  avoids schema coupling but still runs the same `SUM` scan under the hood,
-  adds a network hop, and introduces a runtime dependency — every budget check
-  fails or slows whenever `transaction-service` is under load or briefly down.
+- **HTTP call to `transaction-service`**:
+  avoids table-structure coupling but still runs the same `SUM` scan under
+  the hood, adds a network hop, and introduces a runtime dependency — every
+  budget check fails or slows whenever `transaction-service` is under load or
+  briefly down.
 
-Two independent justifications — architectural correctness (database-per-service)
+Two independent justifications — architectural correctness (service-owned tables)
 and read performance (pre-aggregated vs. on-demand scan) — converge on the same
 answer.
 
@@ -212,7 +231,7 @@ in this system. The right recovery mechanism depends on what failed, what
 persistent state (if any) exists to recover from, and whether the consumer
 is idempotent. Each queue gets its own strategy:
 
-Full breakdown per queue in `ARCHITECTURE.md` Section [§4.2](./ARCHITECTURE.md#42-sqs-queues-and-dlq-strategy)
+Full breakdown per queue in `ARCHITECTURE.md` Section [§3.2](./ARCHITECTURE.md#32-sqs-queues-and-dlq-strategy)
 
 * `categorization-queue.fifo` — partial self-healing via recovery job, partial manual replay scenario
 * `budget-events-queue.fifo` — manual replay, idempotency makes it safe, reconciliation endpoint for manual recovery
@@ -251,7 +270,7 @@ requests with the same key race to insert a `PENDING` row; one wins, the
 other is told the request is already in progress. A retry with the same
 key and body replays the cached response instead of reprocessing; the
 same key with a *different* body is rejected outright. More details in
-[`ARCHITECTURE.md` §4.5](./ARCHITECTURE.md#45-idempotency-at-the-write-path).
+[`ARCHITECTURE.md` §3.5](./ARCHITECTURE.md#35-idempotency-at-the-write-path).
 
 
 **Deliberately *not* applied uniformly — matched to what's actually
@@ -298,7 +317,7 @@ above — is dispatched purely on how many items it contains:
 More details about the `idx`-based correlation for the batch prompt,
 max-tokens sizing, different failure modes and a real incident — "a
 batch response cut short by its own token budget" — are in
-[`ARCHITECTURE.md` §5.1](./ARCHITECTURE.md#51-categorization-categorization-service).
+[`ARCHITECTURE.md` §4.1](./ARCHITECTURE.md#41-categorization-categorization-service).
 
 ---
 
@@ -343,7 +362,7 @@ simultaneously. A Redis lock (atomic SET-if-not-exists) coalesces this:
 the first request to hit a miss claims the right to regenerate,
 concurrent requests wait and reuse its result instead of generating
 independently. Full mechanism in
-[`ARCHITECTURE.md` §5.2.1](./ARCHITECTURE.md#521-cache-stampede-prevention--coalescing-concurrent-regenerations).
+[`ARCHITECTURE.md` §4.2.1](./ARCHITECTURE.md#421-cache-stampede-prevention--coalescing-concurrent-regenerations).
 
 ---
 
